@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bizlens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bizlens}
+      POSTGRES_DB: ${POSTGRES_DB:-bizlens}
+    volumes:
+      - bizlens_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bizlens}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-bizlens}:${POSTGRES_PASSWORD:-bizlens}@postgres:5432/${POSTGRES_DB:-bizlens}
+      BIZLENS_JWT_SECRET: ${BIZLENS_JWT_SECRET:-change-me-in-production}
+      BIZLENS_REQUIRE_AUTH: ${BIZLENS_REQUIRE_AUTH:-1}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  bizlens_pgdata:

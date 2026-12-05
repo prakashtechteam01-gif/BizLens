@@ -30,6 +30,7 @@
       <nav class="nav" aria-label="Main navigation">
         <button class="active" data-view="overview"><span class="nav-icon">▦</span>Overview</button>
         <button data-view="products"><span class="nav-icon">◫</span>Product performance</button>
+        <button data-view="catalog"><span class="nav-icon">◪</span>Product master</button>
         <button data-view="trends"><span class="nav-icon">⌁</span>Sales trends</button>
         <button data-view="data"><span class="nav-icon">▤</span>Data manager</button>
         <button data-view="reports"><span class="nav-icon">⇩</span>Reports & exports</button>
@@ -44,8 +45,8 @@
     </header>
     <div class="content">
       <section class="view active" id="view-overview">
-        <div class="page-head"><div><div class="eyebrow">Business snapshot</div><h1>Good business starts with clear data.</h1><p>Understand what is selling, what is profitable and where to look next.</p></div><div class="head-actions"><button class="btn btn-quiet" id="overviewImport">↑ Upload CSV</button><button class="btn btn-quiet" id="overviewExport">↓ Export data</button></div></div>
-        <div class="notice"><strong>Demo data is loaded.</strong> Explore the dashboard with sample transactions, or upload your own CSV / add records manually. Sample figures are illustrative, not real business results.</div>
+        <div class="page-head"><div><div class="eyebrow">Business snapshot</div><h1>Good business starts with clear data.</h1><p>Understand what is selling, what is profitable and where to look next.</p></div><div class="head-actions"><button class="btn btn-quiet" id="overviewImport">↑ Upload CSV</button><button class="btn btn-quiet" id="overviewExcelImport">↑ Upload Excel</button><button class="btn btn-quiet" id="overviewExport">↓ Export CSV</button><button class="btn btn-quiet" id="overviewManageRecords">Manage / delete records</button></div></div>
+        <div class="notice" id="dataStateNotice"><strong>Loading data…</strong></div>
         <div class="filters"><span class="filter-label">FILTER BY</span><select class="filter-select" id="categoryFilter"><option value="all">All categories</option></select><select class="filter-select" id="regionFilter"><option value="all">All regions</option></select><span class="filter-note" id="filterSummary">Showing all available records</span></div>
         <div class="kpis" id="kpis"></div>
         <div class="grid-main">
@@ -65,6 +66,13 @@
         <div class="card panel" style="margin-bottom:15px"><div class="panel-head"><div><h3 class="panel-title">Product revenue comparison</h3><div class="panel-sub">Top 10 products in the current selection</div></div></div><div class="bars" id="productBars"></div></div>
         <div class="card table-card"><div class="panel panel-head" style="margin:0;padding-bottom:12px"><div><h3 class="panel-title">All products</h3><div class="panel-sub">Performance metrics calculated from transaction records</div></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Product</th><th>Category</th><th>Net units</th><th>Net revenue</th><th>Gross profit</th><th>Margin</th><th>Return rate</th><th>Status</th></tr></thead><tbody id="productTable"></tbody></table></div></div>
       </section>
+      <section class="view" id="view-catalog">
+        <div class="page-head"><div><div class="eyebrow">Product identity</div><h1>Product master</h1><p>Manage canonical product identities, optional SKUs, aliases and active status.</p></div><div class="head-actions"><button class="btn btn-primary" id="catalogAdd">＋ Add product</button></div></div>
+        <div class="notice"><strong>Product identity rules:</strong> Every product gets a permanent internal ID. SKU is optional (duplicate SKUs are blocked). Products are deactivated instead of deleted so historical transactions remain intact.</div>
+        <div class="notice hidden" id="catalogConflictNotice" style="background:var(--amber-bg);border-color:#f0d8a8;color:#7a4f0a"></div>
+        <div class="kpis" id="catalogKpis"></div>
+        <div class="card table-card"><div class="panel" style="padding-bottom:10px"><div class="data-toolbar"><div><h3 class="panel-title">Product catalog <span id="catalogCount" class="muted" style="font-weight:500"></span></h3><div class="panel-sub">Canonical products stored in this browser workspace</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="search-input" id="catalogSearch" placeholder="Search name, SKU, ID, alias…"/><select class="filter-select" id="catalogStatusFilter"><option value="all">All statuses</option><option value="active">Active only</option><option value="inactive">Inactive only</option></select></div></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Product</th><th>SKU</th><th>Category / Unit</th><th>Aliases</th><th>Status</th><th>Actions</th></tr></thead><tbody id="catalogTable"></tbody></table></div></div>
+      </section>
       <section class="view" id="view-trends">
         <div class="page-head"><div><div class="eyebrow">Time series</div><h1>Sales trends</h1><p>See how revenue and sales volume change over time.</p></div><div class="head-actions"><button class="btn btn-quiet" id="trendExport">↓ Export monthly trend</button></div></div>
         <div class="kpis" id="trendKpis"></div>
@@ -72,13 +80,14 @@
         <div class="card table-card"><div class="panel panel-head" style="margin:0;padding-bottom:12px"><div><h3 class="panel-title">Monthly summary</h3><div class="panel-sub">Revenue, units and gross profit by month</div></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Month</th><th>Net units</th><th>Net revenue</th><th>Gross profit</th><th>Margin</th></tr></thead><tbody id="monthlyTable"></tbody></table></div></div>
       </section>
       <section class="view" id="view-data">
-        <div class="page-head"><div><div class="eyebrow">Data workspace</div><h1>Manage your business data</h1><p>Upload a CSV file or add transactions manually. Review records before making decisions.</p></div><div class="head-actions"><button class="btn btn-primary" id="dataAdd">＋ Add transaction</button></div></div>
+        <div class="page-head"><div><div class="eyebrow">Data workspace</div><h1>Manage your business data</h1><p>Upload CSV or Excel files, add transactions manually, and manage or delete individual records.</p></div><div class="head-actions"><button class="btn btn-primary" id="dataAdd">＋ Add transaction</button></div></div>
         <div class="notice"><strong>Privacy:</strong> this prototype processes records locally in your browser and stores them in local browser storage. Do not upload customer names, phone numbers, addresses, bank details or other sensitive personal information. Export a backup before clearing browser data.</div>
         <div class="two-col" style="margin-bottom:15px">
-          <div class="card panel"><div class="panel-head"><div><h3 class="panel-title">Upload transaction CSV</h3><div class="panel-sub">Use the template format shown below. Maximum recommended size: 5 MB.</div></div></div><div class="upload-box" id="dropZone" tabindex="0" role="button" aria-label="Choose CSV file"><div class="upload-icon">⇧</div><strong>Drop a CSV here or browse files</strong><p>Comma-separated values · UTF-8 preferred · First row must contain column names</p><input type="file" id="fileInput" accept=".csv,text/csv" hidden></div><div style="margin-top:12px;display:flex;gap:9px;flex-wrap:wrap"><button class="btn btn-quiet" id="templateDownload">↓ Download CSV template</button><button class="btn btn-quiet" id="sampleDownload">↓ Download sample data</button></div><p class="panel-sub" style="line-height:1.7;margin-top:12px">Required columns: <strong>date, product_name, quantity, unit_price</strong>. Optional: product_id, category, region, returned_units, unit_cost, transaction_id. Excel users can choose <em>Save As → CSV UTF-8</em>.</p></div>
+          <div class="card panel"><div class="panel-head"><div><h3 class="panel-title">Import transaction data</h3><div class="panel-sub">Import review supports CSV and Excel workbooks, flexible source headers and row-level validation. Maximum file size: 5 MB.</div></div></div><div class="upload-box" id="dropZone" tabindex="0" role="button" aria-label="Choose CSV or Excel file"><div class="upload-icon">⇧</div><strong>Drop a CSV or Excel file here, or browse</strong><p>CSV (UTF-8) or Excel workbook (.xlsx) · First worksheet · First row contains column names</p><input type="file" id="fileInput" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div><div style="margin-top:12px;display:flex;gap:9px;flex-wrap:wrap"><button class="btn btn-quiet" id="templateDownload">↓ Download CSV template</button><button class="btn btn-quiet" id="sampleDownload">↓ Download sample data</button></div><p class="panel-sub" style="line-height:1.7;margin-top:12px">Required fields: <strong>date, product name, quantity, unit price</strong>. BizLens suggests source-column mappings; review them before import. Invalid rows can be downloaded for correction. Excel workbooks (.xlsx) can be imported directly. Only the first worksheet is processed; legacy .xls files are not supported.</p></div>
           <div class="card panel"><div class="panel-head"><div><h3 class="panel-title">Add data manually</h3><div class="panel-sub">Record a sale without preparing a spreadsheet.</div></div></div><div style="display:flex;align-items:center;gap:13px;padding:8px 0 18px"><div style="width:48px;height:48px;border-radius:13px;background:#eef2ff;color:#5069e5;display:grid;place-items:center;font-size:22px">＋</div><div><strong style="font-size:13px">New transaction</strong><p class="panel-sub" style="margin:4px 0 0">Add product, date, quantity, price and optional cost information.</p></div></div><button class="btn btn-primary" id="dataAdd2">Open entry form</button></div>
         </div>
-        <div class="card table-card"><div class="panel" style="padding-bottom:10px"><div class="data-toolbar"><div><h3 class="panel-title">Transaction records <span id="recordCount" class="muted" style="font-weight:500"></span></h3><div class="panel-sub">Most recent records first</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="search-input" id="recordSearch" placeholder="Search product, category, region…"/><button class="btn btn-quiet" id="recordsExport">↓ Export</button><button class="btn btn-danger" id="clearData">Clear data</button></div></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Date</th><th>Product</th><th>Category</th><th>Region</th><th>Quantity</th><th>Returned</th><th>Unit price</th><th>Unit cost</th><th></th></tr></thead><tbody id="recordsTable"></tbody></table></div></div>
+        <div class="card table-card"><div class="panel" style="padding-bottom:10px"><div class="data-toolbar"><div><h3 class="panel-title">Transaction records <span id="recordCount" class="muted" style="font-weight:500"></span></h3><div class="panel-sub">Most recent records first · Use Delete on an individual row to remove that transaction</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="search-input" id="recordSearch" placeholder="Search product, category, region…"/><button class="btn btn-quiet" id="recordsExport">↓ Export</button><button class="btn btn-danger" id="clearData">Clear data</button></div></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Date</th><th>Product</th><th>Category</th><th>Region</th><th>Quantity</th><th>Returned</th><th>Unit price</th><th>Unit cost</th><th></th></tr></thead><tbody id="recordsTable"></tbody></table></div></div>
+        <div class="card table-card" style="margin-top:15px"><div class="panel" style="padding-bottom:10px"><div class="data-toolbar"><div><h3 class="panel-title">Import history <span id="importHistoryCount" class="muted" style="font-weight:500"></span></h3><div class="panel-sub">Audit log of CSV and Excel imports saved in this browser workspace</div></div></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Date</th><th>File</th><th>Mode</th><th>Rows</th><th>Reconciliation</th><th>Errors</th></tr></thead><tbody id="importHistoryTable"></tbody></table></div></div>
       </section>
       <section class="view" id="view-reports">
         <div class="page-head"><div><div class="eyebrow">Exports & summaries</div><h1>Reports and exports</h1><p>Download clean data and summaries for your own records or further analysis.</p></div></div>
@@ -108,11 +117,748 @@
     </div><div class="notice" style="margin-top:14px;margin-bottom:0">If unit cost is blank, BizLens will show revenue but mark profit and margin as unavailable for that record. Returns are assumed to be full-unit returns at the recorded unit price and cost.</div><div class="form-actions"><button type="button" class="btn btn-quiet" id="modalCancel">Cancel</button><button type="submit" class="btn btn-primary">Save transaction</button></div></form>
   </div>
 </div>
+<div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+  <div class="modal"><div class="modal-head"><div><h2 id="productModalTitle">Add product</h2><p id="productModalSub">Create a canonical product in Product Master. Fields marked * are required.</p></div><button class="icon-btn" id="productModalClose" aria-label="Close">×</button></div>
+    <form id="productForm"><input type="hidden" id="pEditId" name="id"/>
+      <div class="form-grid">
+        <div class="field"><label for="pName">Product name *</label><input id="pName" name="name" placeholder="e.g. Classmate Notebook" required maxlength="100"/></div>
+        <div class="field"><label for="pSku">SKU (optional)</label><input id="pSku" name="sku" placeholder="e.g. NB201" maxlength="60"/><small>Leave blank if no SKU. Duplicate SKUs are not allowed.</small></div>
+        <div class="field"><label for="pCategory">Default category</label><input id="pCategory" name="category" placeholder="e.g. Notebooks" maxlength="60"/></div>
+        <div class="field"><label for="pUnit">Unit of measure</label><input id="pUnit" name="unit_of_measure" placeholder="e.g. unit, piece, kg" maxlength="30" value="unit"/></div>
+      </div>
+      <div class="form-actions"><button type="button" class="btn btn-quiet" id="productModalCancel">Cancel</button><button type="submit" class="btn btn-primary" id="productModalSave">Save product</button></div>
+    </form>
+  </div>
+</div>
+<div class="modal-backdrop" id="aliasModal" role="dialog" aria-modal="true" aria-labelledby="aliasModalTitle">
+  <div class="modal"><div class="modal-head"><div><h2 id="aliasModalTitle">Manage product aliases</h2><p id="aliasModalSub"></p></div><button class="icon-btn" id="aliasModalClose" aria-label="Close">×</button></div>
+    <div id="aliasList" style="margin-bottom:14px"></div>
+    <form id="aliasForm" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+      <div class="field" style="flex:1;min-width:200px"><label for="aText">Add alternative name / alias</label><input id="aText" name="alias" placeholder="e.g. Classmate 172 Pages" required maxlength="100"/></div>
+      <button type="submit" class="btn btn-primary">Add alias</button>
+    </form>
+    <p class="muted" style="font-size:10px;margin:10px 0 0">If the same alias is linked to multiple products, BizLens flags it as ambiguous for manual review instead of auto-merging.</p>
+    <div class="form-actions"><button type="button" class="btn btn-quiet" id="aliasModalDone">Done</button></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- BizLens core is embedded so the app remains functional when index.html is opened directly. -->
+<script>
+/* BizLens deterministic analytics and import core. Browser + Node compatible. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.BizLensCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const REQUIRED = ['date', 'product_name', 'quantity', 'unit_price'];
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const text = v => String(v == null ? '' : v).trim();
+  const finite = (v, label, {min = 0, allowNull = false} = {}) => {
+    if ((v === null || v === undefined || v === '') && allowNull) return null;
+    if (v === null || v === undefined || v === '') throw new Error(`${label} is required.`);
+    const n = Number(v);
+    if (!Number.isFinite(n) || n < min) throw new Error(`${label} must be a finite number greater than or equal to ${min}.`);
+    return n;
+  };
+  function makeId(prefix = 'TX') {
+    const uuid = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+    return `${prefix}-${uuid}`;
+  }
+  function validateDate(value) {
+    const d = text(value);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new Error('date must use the YYYY-MM-DD format.');
+    const [y, m, day] = d.split('-').map(Number);
+    const check = new Date(Date.UTC(y, m - 1, day));
+    if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== day) throw new Error('date is not a valid calendar date.');
+    return d;
+  }
+  function validateTransaction(raw, label = 'Transaction') {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error(`${label}: expected a transaction object.`);
+    const date = validateDate(raw.date);
+    const product_name = text(raw.product_name);
+    if (!product_name) throw new Error(`${label}: product_name is required.`);
+    if (product_name.length > 100) throw new Error(`${label}: product_name must be 100 characters or fewer.`);
+    const quantity = finite(raw.quantity, `${label}: quantity`, {min: Number.MIN_VALUE});
+    const returned_units = raw.returned_units === '' || raw.returned_units == null ? 0 : finite(raw.returned_units, `${label}: returned_units`);
+    if (returned_units > quantity) throw new Error(`${label}: returned_units cannot exceed quantity.`);
+    const unit_price = finite(raw.unit_price, `${label}: unit_price`);
+    const unit_cost = finite(raw.unit_cost, `${label}: unit_cost`, {allowNull: true});
+    const product_id = text(raw.product_id);
+    const master_product_id = text(raw.master_product_id);
+    const transaction_id = text(raw.transaction_id) || makeId('TX');
+    if (transaction_id.length > 120) throw new Error(`${label}: transaction_id must be 120 characters or fewer.`);
+    if (product_id.length > 60) throw new Error(`${label}: product_id must be 60 characters or fewer.`);
+    if (master_product_id.length > 60) throw new Error(`${label}: master_product_id must be 60 characters or fewer.`);
+    return {
+      transaction_id, date, product_id, product_name,
+      category: text(raw.category) || 'Uncategorised',
+      region: text(raw.region) || 'Unspecified',
+      quantity, returned_units, unit_price, unit_cost,
+      ...(master_product_id ? {master_product_id} : {}),
+      ...(raw.is_demo ? {is_demo: true} : {})
+    };
+  }
+  function validateStoredTransactions(rows) {
+    const valid = []; let invalidCount = 0;
+    rows.forEach((row, i) => { try { valid.push(validateTransaction(row, `Saved row ${i + 1}`)); } catch (_) { invalidCount++; } });
+    return {valid, invalidCount};
+  }
+  function parseCSV(input, options = {}) {
+    const source = String(input ?? '').replace(/^\uFEFF/, '');
+    if (!source.trim()) throw new Error('The CSV file is empty.');
+    const rows = []; let row = [], field = '', quoted = false, closedQuote = false;
+    for (let i = 0; i < source.length; i++) {
+      const c = source[i], next = source[i + 1];
+      if (quoted) {
+        if (c === '"' && next === '"') { field += '"'; i++; }
+        else if (c === '"') { quoted = false; closedQuote = true; }
+        else field += c;
+        continue;
+      }
+      if (closedQuote && c !== ',' && c !== '\n' && c !== '\r' && c !== ' ' && c !== '\t') throw new Error(`Malformed CSV: unexpected character after a closing quote near character ${i + 1}.`);
+      if (c === '"') {
+        if (field.length) throw new Error(`Malformed CSV: quote inside an unquoted field near character ${i + 1}.`);
+        quoted = true; closedQuote = false;
+      } else if (c === ',') { row.push(field.trim()); field = ''; closedQuote = false; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && next === '\n') i++;
+        row.push(field.trim()); field = ''; closedQuote = false;
+        if (row.some(v => v !== '')) rows.push(row);
+        row = [];
+      } else { field += c; if (c !== ' ' && c !== '\t') closedQuote = false; }
+    }
+    if (quoted) throw new Error('Malformed CSV: an opening quote was never closed.');
+    if (field.length || row.length) { row.push(field.trim()); if (row.some(v => v !== '')) rows.push(row); }
+    if (rows.length < 2) throw new Error('CSV must contain a header row and at least one transaction row.');
+    const headers = rows.shift().map(h => h.trim().toLowerCase().replace(/\s+/g, '_'));
+    if (headers.some(h => !h)) throw new Error('CSV contains an empty column header.');
+    const seen = new Set();
+    for (const h of headers) { if (seen.has(h)) throw new Error(`CSV contains duplicate column header: ${h}.`); seen.add(h); }
+    const parsedRows = rows.map((values, index) => {
+      if (values.length !== headers.length) throw new Error(`CSV row ${index + 2} has ${values.length} fields; expected ${headers.length}.`);
+      return {sourceRow: index + 2, values: Object.fromEntries(headers.map((h, i) => [h, values[i]]))};
+    });
+    if (options.document) return {headers, rows: parsedRows};
+    const missing = REQUIRED.filter(h => !seen.has(h));
+    if (missing.length) throw new Error(`CSV is missing required column(s): ${missing.join(', ')}.`);
+    return parsedRows.map(r => r.values);
+  }
+  function validateTransactions(rawRows) {
+    if (!Array.isArray(rawRows) || !rawRows.length) throw new Error('No transaction rows found.');
+    return rawRows.map((r, i) => {
+      const get = (...keys) => { for (const k of keys) if (own(r, k) && r[k] !== '') return r[k]; return ''; };
+      const mapped = {
+        transaction_id: get('transaction_id', 'id'),
+        date: get('date', 'transaction_date'),
+        product_id: get('product_id', 'sku'),
+        product_name: get('product_name', 'product', 'item'),
+        category: get('category'), region: get('region', 'location'),
+        quantity: get('quantity', 'qty'),
+        returned_units: get('returned_units', 'returns') || 0,
+        unit_price: get('unit_price', 'selling_price', 'price'),
+        unit_cost: get('unit_cost', 'cost_per_unit', 'cost')
+      };
+      try { return validateTransaction(mapped, `Row ${i + 2}`); }
+      catch (e) { throw new Error(e.message); }
+    });
+  }
+
+  const HEADER_ALIASES = {
+    transaction_id: ['transaction_id','transaction id','id','order_id','invoice_id'],
+    date: ['date','transaction_date','transaction date','sale_date','order_date'],
+    product_id: ['product_id','product id','sku','item_code','item id'],
+    product_name: ['product_name','product name','product','item','item_name'],
+    category: ['category','product_category','product category'],
+    region: ['region','location','sales_region','city','state'],
+    quantity: ['quantity','qty','units','units_sold','sold_quantity'],
+    returned_units: ['returned_units','returned units','returns','return_qty','quantity_returned'],
+    unit_price: ['unit_price','unit price','selling_price','selling price','price','sale_price'],
+    unit_cost: ['unit_cost','unit cost','cost_per_unit','cost per unit','cost']
+  };
+  const IMPORT_FIELDS = ['transaction_id','date','product_id','product_name','category','region','quantity','returned_units','unit_price','unit_cost'];
+  function normalizeHeader(value) { return text(value).toLowerCase().replace(/[-]+/g, '_').replace(/[^a-z0-9_ ]/g, '').replace(/\s+/g, '_'); }
+  function suggestColumnMapping(headers) {
+    const mapping = {}; const used = new Set(); const ambiguous = [];
+    for (const field of IMPORT_FIELDS) {
+      const aliases = new Set(HEADER_ALIASES[field].map(normalizeHeader));
+      const matches = headers.map((h, i) => ({h, i})).filter(x => aliases.has(normalizeHeader(x.h)));
+      if (matches.length === 1 && !used.has(matches[0].i)) { mapping[field] = matches[0].h; used.add(matches[0].i); }
+      else if (matches.length > 1) ambiguous.push({field, headers: matches.map(x => x.h)});
+    }
+    return {mapping, ambiguous};
+  }
+  function parseCSVDocument(input) { return parseCSV(input, {document: true}); }
+  function xmlDecode(value) {
+    return String(value || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  }
+  function xmlText(xml) {
+    return [...String(xml || '').matchAll(/<(?:\w+:)?t(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?t>/g)].map(m => xmlDecode(m[1])).join('');
+  }
+  function columnIndex(reference) {
+    const letters = String(reference || '').match(/^[A-Z]+/i)?.[0] || '';
+    let n = 0; for (const c of letters.toUpperCase()) n = n * 26 + c.charCodeAt(0) - 64;
+    return Math.max(0, n - 1);
+  }
+  async function unzipXlsx(buffer) {
+    const bytes = new Uint8Array(buffer), view = new DataView(buffer);
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('This is not a valid .xlsx ZIP container.');
+    const count = view.getUint16(eocd + 10, true), centralOffset = view.getUint32(eocd + 16, true);
+    const decoder = new TextDecoder(), files = new Map(); let offset = centralOffset, totalUncompressed = 0;
+    for (let n = 0; n < count; n++) {
+      if (view.getUint32(offset, true) !== 0x02014b50) throw new Error('The Excel file has a damaged ZIP directory.');
+      const method = view.getUint16(offset + 10, true), compressedSize = view.getUint32(offset + 20, true), uncompressedSize = view.getUint32(offset + 24, true);
+      const nameLength = view.getUint16(offset + 28, true), extraLength = view.getUint16(offset + 30, true), commentLength = view.getUint16(offset + 32, true);
+      const localOffset = view.getUint32(offset + 42, true), name = decoder.decode(bytes.slice(offset + 46, offset + 46 + nameLength));
+      totalUncompressed += uncompressedSize;
+      if (totalUncompressed > 25 * 1024 * 1024) throw new Error('The expanded Excel workbook is larger than the 25 MB safety limit. Split the workbook into smaller files.');
+      if (view.getUint32(localOffset, true) !== 0x04034b50) throw new Error(`The Excel file contains an invalid entry: ${name}.`);
+      const localNameLength = view.getUint16(localOffset + 26, true), localExtraLength = view.getUint16(localOffset + 28, true);
+      const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+      const compressed = bytes.slice(dataStart, dataStart + compressedSize);
+      let content;
+      if (method === 0) content = compressed;
+      else if (method === 8) {
+        let decompressed = null;
+        if (typeof DecompressionStream !== 'undefined') {
+          try {
+            const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+            decompressed = new Uint8Array(await new Response(stream).arrayBuffer());
+          } catch (err) {
+            if (!(typeof require === 'function' && err && err.code === 'ERR_INVALID_ARG_VALUE')) throw err;
+          }
+        }
+        if (!decompressed) {
+          if (typeof require === 'function') {
+            decompressed = new Uint8Array(require('zlib').inflateRawSync(compressed, {maxOutputLength: 25 * 1024 * 1024}));
+          } else {
+            throw new Error('This browser cannot decompress Excel files. Please use a recent Chrome, Edge or Firefox version.');
+          }
+        }
+        content = decompressed;
+      } else throw new Error(`Unsupported Excel compression method (${method}). Save the workbook as a standard .xlsx file.`);
+      files.set(name, decoder.decode(content));
+      offset += 46 + nameLength + extraLength + commentLength;
+    }
+    return files;
+  }
+  function attr(tag, name) {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return tag.match(new RegExp('(?:^|\\s)' + escaped + '="([^"]*)"'))?.[1] || '';
+  }
+  function resolveZipPath(base, target) {
+    const parts = (target.startsWith('/') ? target.slice(1) : `${base}/${target}`).split('/'), out = [];
+    for (const part of parts) { if (!part || part === '.') continue; if (part === '..') out.pop(); else out.push(part); }
+    return out.join('/');
+  }
+  function excelSerialDate(value) {
+    const n = Number(value); if (!Number.isFinite(n) || n < 1 || n > 2958465) return value;
+    const date = new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 86400000);
+    return `${date.getUTCFullYear()}-${String(date.getUTCMonth()+1).padStart(2,'0')}-${String(date.getUTCDate()).padStart(2,'0')}`;
+  }
+  async function parseXLSXDocument(buffer) {
+    if (!(buffer instanceof ArrayBuffer) || !buffer.byteLength) throw new Error('The Excel file is empty or unreadable.');
+    const files = await unzipXlsx(buffer);
+    const workbook = files.get('xl/workbook.xml'), rels = files.get('xl/_rels/workbook.xml.rels');
+    if (!workbook || !rels) throw new Error('The Excel workbook structure is incomplete.');
+    const firstSheet = workbook.match(/<(?:\w+:)?sheet\b[^>]*\/?\s*>/);
+    if (!firstSheet) throw new Error('No worksheet was found in this Excel workbook.');
+    const relationshipId = attr(firstSheet[0], 'r:id');
+    const relationship = [...rels.matchAll(/<(?:\w+:)?Relationship\b[^>]*\/?\s*>/g)].find(m => attr(m[0], 'Id') === relationshipId);
+    if (!relationship) throw new Error('Could not locate the first worksheet in this Excel workbook.');
+    const sheetPath = resolveZipPath('xl', attr(relationship[0], 'Target'));
+    const sheet = files.get(sheetPath);
+    if (!sheet) throw new Error('The first worksheet could not be read.');
+    const sharedXml = files.get('xl/sharedStrings.xml') || '';
+    const shared = [...sharedXml.matchAll(/<(?:\w+:)?si(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?si>/g)].map(m => xmlText(m[1]));
+    const matrix = [];
+    for (const rowMatch of sheet.matchAll(/<(?:\w+:)?row\b([^>]*)>([\s\S]*?)<\/(?:\w+:)?row>/g)) {
+      const rowTag = `<row ${rowMatch[1]}>`, rowNumber = Number(attr(rowTag, 'r')) || matrix.length + 1, cells = [];
+      for (const cellMatch of rowMatch[2].matchAll(/<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g)) {
+        const tag = `<c ${cellMatch[1]}>`, ref = attr(tag, 'r'), type = attr(tag, 't'), body = cellMatch[2] || '';
+        const v = body.match(/<(?:\w+:)?v(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?v>/)?.[1] ?? '';
+        let value = type === 's' ? (shared[Number(v)] ?? '') : type === 'inlineStr' ? xmlText(body) : type === 'b' ? (v === '1' ? 'TRUE' : 'FALSE') : xmlDecode(v);
+        cells[columnIndex(ref)] = value;
+      }
+      matrix.push({rowNumber, cells});
+    }
+    const headerEntry = matrix.find(r => r.cells.some(v => String(v ?? '').trim() !== ''));
+    if (!headerEntry) throw new Error('The first worksheet has no header row.');
+    const headers = headerEntry.cells.map(v => String(v ?? '').trim());
+    while (headers.length && !headers[headers.length - 1]) headers.pop();
+    if (!headers.length || headers.some(h => !h)) throw new Error('Excel contains an empty column header. Remove blank columns from the header row.');
+    const normalized = headers.map(normalizeHeader);
+    const seen = new Set();
+    for (const h of normalized) { if (seen.has(h)) throw new Error(`Excel contains duplicate column header: ${h}.`); seen.add(h); }
+    const dateIndexes = new Set(headers.map((h,i) => HEADER_ALIASES.date.map(normalizeHeader).includes(normalizeHeader(h)) ? i : -1).filter(i => i >= 0));
+    const rows = [];
+    for (const entry of matrix.filter(r => r.rowNumber > headerEntry.rowNumber && r.cells.some(v => String(v ?? '').trim() !== ''))) {
+      if (entry.cells.length > headers.length && entry.cells.slice(headers.length).some(v => String(v ?? '').trim() !== '')) throw new Error(`Excel row ${entry.rowNumber} has data beyond the header columns.`);
+      const values = {};
+      headers.forEach((h,i) => { let value = entry.cells[i] ?? ''; if (dateIndexes.has(i) && /^\d+(?:\.\d+)?$/.test(String(value))) value = excelSerialDate(value); values[h] = String(value).trim(); });
+      rows.push({sourceRow: entry.rowNumber, values});
+    }
+    if (!rows.length) throw new Error('The first worksheet must contain a header row and at least one transaction row.');
+    return {headers, rows, totalRows: rows.length, sourceType: 'xlsx', worksheet: xmlDecode(attr(firstSheet[0], 'name')) || 'First worksheet'};
+  }
+  function previewImport(document, mapping, existing = [], mode = 'append') {
+    if (!document || !Array.isArray(document.headers) || !Array.isArray(document.rows)) throw new Error('Invalid import document.');
+    const selected = {}; const used = new Map();
+    for (const field of IMPORT_FIELDS) {
+      const header = mapping[field];
+      if (header) {
+        if (!document.headers.includes(header)) throw new Error(`Mapped column “${header}” does not exist.`);
+        if (used.has(header)) throw new Error(`Column “${header}” is mapped to both ${used.get(header)} and ${field}.`);
+        used.set(header, field); selected[field] = header;
+      }
+    }
+    const missing = REQUIRED.filter(f => !selected[f]);
+    if (missing.length) throw new Error(`Map the required field(s): ${missing.join(', ')}.`);
+    const accepted = [], rejected = [];
+    for (const row of document.rows) {
+      const raw = {}; for (const field of IMPORT_FIELDS) { raw[field] = selected[field] ? row.values[selected[field]] : ''; if (field === 'date' && document.sourceType === 'xlsx' && /^\d+(?:\.\d+)?$/.test(String(raw[field]))) raw[field] = excelSerialDate(raw[field]); }
+      try { accepted.push({...validateTransaction(raw, `CSV row ${row.sourceRow}`), _sourceRow: row.sourceRow}); }
+      catch (e) { rejected.push({sourceRow: row.sourceRow, values: row.values, errors: [e.message]}); }
+    }
+    const duplicatePool = mode === 'replace' ? [] : existing;
+    const duplicates = findDuplicates(duplicatePool, accepted);
+    const duplicateSet = new Set(duplicates.map(d => d.incomingIndex));
+    const unique = accepted.filter((_, i) => !duplicateSet.has(i));
+    return {accepted: unique.map(({_sourceRow, ...t}) => t), validRows: accepted, rejected, duplicates, duplicateRows: duplicates.map(d => accepted[d.incomingIndex]._sourceRow), totalRows: document.rows.length, mapping: {...selected}};
+  }
+  function roundCurrency(value) {
+    return Math.round((Number(value) + Number.EPSILON) * 10000) / 10000;
+  }
+  function txMetrics(t) {
+    const quantity = Number(t.quantity), returned = Number(t.returned_units || 0), price = Number(t.unit_price);
+    const net = roundCurrency(quantity - returned);
+    const hasCost = t.unit_cost !== null && t.unit_cost !== undefined && t.unit_cost !== '' && Number.isFinite(Number(t.unit_cost));
+    const revenue = roundCurrency(net * price);
+    const cost = hasCost ? roundCurrency(net * Number(t.unit_cost)) : null;
+    return {net, revenue, cost, profit: hasCost ? roundCurrency(revenue - cost) : null, hasCost, returned};
+  }
+  function productGroup(t, products = []) {
+    const masterId = text(t.master_product_id);
+    if (masterId) {
+      const master = Array.isArray(products) ? products.find(p => p.id === masterId) : null;
+      return {
+        id: `master:${masterId}`,
+        label: master ? master.name : (text(t.product_name) || masterId),
+        masterProductId: masterId,
+        category: master ? master.category : null,
+        isMasterLinked: true
+      };
+    }
+    const id = text(t.product_id).toLocaleLowerCase();
+    const name = text(t.product_name);
+    return {
+      id: id ? `sku:${id}` : `name:${name.toLocaleLowerCase()}`,
+      label: name || id || 'Unnamed product',
+      masterProductId: null,
+      category: null,
+      isMasterLinked: false
+    };
+  }
+  function aggregate(records, keyFn) {
+    const map = new Map();
+    for (const t of records) {
+      const raw = keyFn(t);
+      const id = raw && typeof raw === 'object' ? raw.id : String(raw || 'Uncategorised');
+      const label = raw && typeof raw === 'object' ? raw.label : id;
+      if (!map.has(id)) map.set(id, {id, key: label, masterProductId: raw?.masterProductId || null, masterCategory: raw?.category || null, isMasterLinked: Boolean(raw?.isMasterLinked), quantity: 0, returned: 0, net: 0, revenue: 0, cost: 0, profit: 0, costCount: 0, records: 0});
+      const a = map.get(id), m = txMetrics(t);
+      a.quantity += Number(t.quantity); a.returned += m.returned; a.net += m.net; a.revenue += m.revenue; a.records++;
+      if (m.hasCost) { a.cost += m.cost; a.profit += m.profit; a.costCount++; }
+    }
+    return [...map.values()].map(a => {
+      const hasProfit = a.costCount === a.records && a.records > 0;
+      return {...a, quantity: roundCurrency(a.quantity), returned: roundCurrency(a.returned), net: roundCurrency(a.net), revenue: roundCurrency(a.revenue), cost: roundCurrency(a.cost), profit: hasProfit ? roundCurrency(a.profit) : null, margin: hasProfit && a.revenue ? a.profit / a.revenue * 100 : null, returnRate: a.quantity ? a.returned / a.quantity * 100 : 0, hasProfit};
+    });
+  }
+  function totalMetrics(records, products = []) {
+    let revenue = 0, cost = 0, profitCount = 0, units = 0, qty = 0, returns = 0, unresolvedRecords = 0;
+    for (const t of records) {
+      const m = txMetrics(t);
+      revenue += m.revenue; units += m.net; qty += Number(t.quantity); returns += m.returned;
+      if (m.hasCost) { cost += m.cost; profitCount++; }
+      if (!text(t.master_product_id)) unresolvedRecords++;
+    }
+    const allCostsPresent = records.length > 0 && profitCount === records.length;
+    const rRev = roundCurrency(revenue), rCost = roundCurrency(cost), rProfit = allCostsPresent ? roundCurrency(rRev - rCost) : null; return {revenue: rRev, cost: rCost, profit: rProfit, units: roundCurrency(units), qty: roundCurrency(qty), returns: roundCurrency(returns), margin: allCostsPresent && rRev ? (rRev - rCost) / rRev * 100 : null, products: new Set(records.map(t => productGroup(t, products).id)).size, records: records.length, costCount: profitCount, unresolvedRecords};
+  }
+  function fingerprint(t) {
+    const product = productGroup(t).id;
+    return [text(t.date), product, Number(t.quantity), Number(t.returned_units || 0), Number(t.unit_price), t.unit_cost == null || t.unit_cost === '' ? 'no-cost' : Number(t.unit_cost), text(t.category).toLowerCase(), text(t.region).toLowerCase()].join('|');
+  }
+  function findDuplicates(existing, incoming) {
+    const ids = new Set(existing.map(t => text(t.transaction_id)).filter(Boolean));
+    const fingerprints = new Set(existing.map(fingerprint));
+    const duplicates = [];
+    incoming.forEach((t, incomingIndex) => {
+      const id = text(t.transaction_id), fp = fingerprint(t);
+      if ((id && ids.has(id)) || fingerprints.has(fp)) duplicates.push({incomingIndex, transaction_id: id, reason: id && ids.has(id) ? 'transaction_id' : 'matching_record'});
+      else { if (id) ids.add(id); fingerprints.add(fp); }
+    });
+    return duplicates;
+  }
+  function loadWorkspaceState(v2Raw, v1Raw) {
+    const emptyWorkspace = () => ({schemaVersion: 2, transactions: [], products: [], aliases: [], importHistory: []});
+    if (v2Raw !== null && v2Raw !== undefined) {
+      try {
+        const parsed = JSON.parse(v2Raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || parsed.schemaVersion !== 2 || !Array.isArray(parsed.transactions)) {
+          throw new Error('Stored workspace format is invalid.');
+        }
+        const checked = validateStoredTransactions(parsed.transactions);
+        const rawProducts = Array.isArray(parsed.products) ? parsed.products : [];
+        const validProducts = [];
+        let invalidCatalogCount = 0;
+        for (const p of rawProducts) {
+          try { validProducts.push(validateProduct(p, 'Saved product')); } catch (_) { invalidCatalogCount++; }
+        }
+        const rawAliases = Array.isArray(parsed.aliases) ? parsed.aliases : [];
+        const validAliases = rawAliases.filter(a => a && typeof a === 'object' && text(a.id) && text(a.product_id) && text(a.alias));
+        invalidCatalogCount += (rawAliases.length - validAliases.length);
+        const totalInvalid = checked.invalidCount + invalidCatalogCount;
+        const warning = totalInvalid ? `${totalInvalid} invalid stored record(s) were excluded from calculations. The original raw data will be backed up before any save.` : '';
+        return {
+          state: 'saved',
+          workspace: {
+            schemaVersion: 2,
+            transactions: checked.valid,
+            products: validProducts,
+            aliases: validAliases,
+            importHistory: Array.isArray(parsed.importHistory) ? parsed.importHistory : []
+          },
+          warning,
+          rawBackup: totalInvalid ? v2Raw : null,
+          migratedFromV1: false
+        };
+      } catch (e) {
+        return {
+          state: 'error',
+          workspace: emptyWorkspace(),
+          warning: `Saved BizLens data could not be read (${e.message}). Demo data was not loaded and the stored value was not overwritten. Export/recover the browser data before continuing.`,
+          rawBackup: null,
+          migratedFromV1: false
+        };
+      }
+    }
+    if (v1Raw !== null && v1Raw !== undefined) {
+      try {
+        const parsed = JSON.parse(v1Raw);
+        if (!Array.isArray(parsed)) throw new Error('Stored data is not a transaction list.');
+        const checked = validateStoredTransactions(parsed);
+        const warning = checked.invalidCount ? `${checked.invalidCount} invalid stored record(s) were excluded from calculations. The original raw data will be backed up before any save.` : '';
+        return {
+          state: 'saved',
+          workspace: {schemaVersion: 2, transactions: checked.valid, products: [], aliases: [], importHistory: []},
+          warning,
+          rawBackup: checked.invalidCount ? v1Raw : null,
+          migratedFromV1: true
+        };
+      } catch (e) {
+        return {
+          state: 'error',
+          workspace: emptyWorkspace(),
+          warning: `Saved BizLens data could not be read (${e.message}). Demo data was not loaded and the stored value was not overwritten. Export/recover the browser data before continuing.`,
+          rawBackup: null,
+          migratedFromV1: false
+        };
+      }
+    }
+    return {state: 'demo', workspace: {schemaVersion: 2, transactions: null, products: [], aliases: [], importHistory: []}, warning: '', rawBackup: null, migratedFromV1: false};
+  }
+  function normalizeAliasText(value) {
+    return text(value).toLowerCase().replace(/\s+/g, ' ');
+  }
+  function validateProduct(raw, label = 'Product', nowIso = new Date().toISOString()) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error(`${label}: expected a product object.`);
+    const id = text(raw.id) || makeId('PRD');
+    if (id.length > 60) throw new Error(`${label}: id must be 60 characters or fewer.`);
+    const name = text(raw.name);
+    if (!name) throw new Error(`${label}: name is required.`);
+    if (name.length > 100) throw new Error(`${label}: name must be 100 characters or fewer.`);
+    const skuRaw = text(raw.sku);
+    if (skuRaw.length > 60) throw new Error(`${label}: sku must be 60 characters or fewer.`);
+    const sku = skuRaw || null;
+    const category = text(raw.category) || 'Uncategorised';
+    if (category.length > 60) throw new Error(`${label}: category must be 60 characters or fewer.`);
+    const unit_of_measure = text(raw.unit_of_measure) || 'unit';
+    if (unit_of_measure.length > 30) throw new Error(`${label}: unit_of_measure must be 30 characters or fewer.`);
+    const active = raw.active === undefined ? true : Boolean(raw.active);
+    const created_at = text(raw.created_at) || nowIso;
+    const updated_at = text(raw.updated_at) || nowIso;
+    return {id, name, sku, category, unit_of_measure, active, created_at, updated_at};
+  }
+  function assertUniqueProductKeys(products, candidate, ignoreId = null) {
+    if (products.some(p => p.id === candidate.id && p.id !== ignoreId)) {
+      throw new Error(`Product ID "${candidate.id}" already exists.`);
+    }
+    if (candidate.sku) {
+      const targetSku = candidate.sku.toLowerCase();
+      const clash = products.find(p => p.id !== ignoreId && p.sku && text(p.sku).toLowerCase() === targetSku);
+      if (clash) throw new Error(`SKU "${candidate.sku}" is already assigned to "${clash.name}".`);
+    }
+  }
+  function createProduct(products = [], raw, nowIso = new Date().toISOString()) {
+    const list = Array.isArray(products) ? products : [];
+    const product = validateProduct({...raw, created_at: raw?.created_at || nowIso, updated_at: nowIso}, 'Product', nowIso);
+    assertUniqueProductKeys(list, product);
+    return {product, products: [...list, product]};
+  }
+  function updateProduct(products = [], id, patch = {}, nowIso = new Date().toISOString()) {
+    const list = Array.isArray(products) ? products : [];
+    const targetId = text(id);
+    const index = list.findIndex(p => p.id === targetId);
+    if (index < 0) throw new Error(`Product "${targetId}" was not found.`);
+    const existing = list[index];
+    const updated = validateProduct({
+      ...existing,
+      ...patch,
+      id: existing.id,
+      created_at: existing.created_at,
+      updated_at: nowIso
+    }, 'Product', nowIso);
+    assertUniqueProductKeys(list, updated, existing.id);
+    const next = list.slice();
+    next[index] = updated;
+    return {product: updated, products: next};
+  }
+  function setProductActive(products = [], id, active, nowIso = new Date().toISOString()) {
+    return updateProduct(products, id, {active: Boolean(active)}, nowIso);
+  }
+  function deactivateProduct(products = [], id, nowIso = new Date().toISOString()) {
+    return setProductActive(products, id, false, nowIso);
+  }
+  function addProductAlias(products = [], aliases = [], productId, aliasText, nowIso = new Date().toISOString()) {
+    const prodList = Array.isArray(products) ? products : [];
+    const aliasList = Array.isArray(aliases) ? aliases : [];
+    const targetId = text(productId);
+    const product = prodList.find(p => p.id === targetId);
+    if (!product) throw new Error(`Product "${targetId}" was not found.`);
+    const alias = text(aliasText);
+    if (!alias) throw new Error('Alias text is required.');
+    if (alias.length > 100) throw new Error('Alias must be 100 characters or fewer.');
+    const normalized = normalizeAliasText(alias);
+    if (aliasList.some(a => a.product_id === targetId && normalizeAliasText(a.alias) === normalized)) {
+      throw new Error(`Alias "${alias}" is already linked to "${product.name}".`);
+    }
+    const entry = {id: makeId('ALS'), product_id: targetId, alias, normalized_alias: normalized, created_at: nowIso};
+    const nextAliases = [...aliasList, entry];
+    const conflicts = nextAliases.filter(a => normalizeAliasText(a.alias) === normalized && a.product_id !== targetId);
+    return {alias: entry, aliases: nextAliases, ambiguous: conflicts.length > 0, conflictingProductIds: [...new Set(conflicts.map(c => c.product_id))]};
+  }
+  function removeProductAlias(aliases = [], aliasId) {
+    const aliasList = Array.isArray(aliases) ? aliases : [];
+    const targetId = text(aliasId);
+    const next = aliasList.filter(a => a.id !== targetId);
+    if (next.length === aliasList.length) throw new Error(`Alias "${targetId}" was not found.`);
+    return next;
+  }
+  function findAliasConflicts(aliases = []) {
+    const byNorm = new Map();
+    for (const a of (Array.isArray(aliases) ? aliases : [])) {
+      const norm = normalizeAliasText(a.alias || a.normalized_alias);
+      if (!norm) continue;
+      if (!byNorm.has(norm)) byNorm.set(norm, new Set());
+      byNorm.get(norm).add(a.product_id);
+    }
+    const conflicts = [];
+    for (const [normalized_alias, productIds] of byNorm.entries()) {
+      if (productIds.size > 1) conflicts.push({normalized_alias, productIds: [...productIds]});
+    }
+    return conflicts;
+  }
+  function matchProductCandidates(products = [], aliases = [], {sku = '', name = ''} = {}) {
+    const prodList = Array.isArray(products) ? products : [];
+    const aliasList = Array.isArray(aliases) ? aliases : [];
+    const normSku = text(sku).toLowerCase();
+    const normName = normalizeAliasText(name);
+    if (normSku) {
+      const skuMatches = prodList.filter(p => p.sku && text(p.sku).toLowerCase() === normSku);
+      if (skuMatches.length === 1) {
+        return {status: skuMatches[0].active ? 'matched' : 'review', matchedBy: 'sku', candidates: skuMatches};
+      }
+    }
+    if (normName) {
+      const directMatches = prodList.filter(p => normalizeAliasText(p.name) === normName);
+      const aliasProductIds = new Set(aliasList.filter(a => normalizeAliasText(a.alias) === normName).map(a => a.product_id));
+      const seen = new Set(directMatches.map(p => p.id));
+      const candidates = [...directMatches];
+      for (const p of prodList) {
+        if (aliasProductIds.has(p.id) && !seen.has(p.id)) { candidates.push(p); seen.add(p.id); }
+      }
+      if (candidates.length === 1) {
+        return {status: candidates[0].active ? 'matched' : 'review', matchedBy: directMatches.length ? 'name' : 'alias', candidates};
+      }
+      if (candidates.length > 1) {
+        return {status: 'ambiguous', matchedBy: 'name_or_alias', candidates};
+      }
+    }
+    return {status: 'unmatched', matchedBy: null, candidates: []};
+  }
+  function reconcileImportProducts(acceptedTransactions = [], products = [], aliases = []) {
+    const txs = Array.isArray(acceptedTransactions) ? acceptedTransactions : [];
+    const groupsMap = new Map();
+    txs.forEach((t, idx) => {
+      const sku = text(t.product_id);
+      const name = text(t.product_name);
+      const key = sku ? `sku:${sku.toLowerCase()}` : `name:${normalizeAliasText(name)}`;
+      if (!groupsMap.has(key)) {
+        const match = matchProductCandidates(products, aliases, {sku, name});
+        groupsMap.set(key, {
+          key,
+          sku: sku || null,
+          product_name: name,
+          category: text(t.category) || 'Uncategorised',
+          count: 0,
+          indices: [],
+          status: match.status,
+          matchedBy: match.matchedBy,
+          candidates: match.candidates,
+          suggestedProductId: match.status === 'matched' && match.candidates[0] ? match.candidates[0].id : null
+        });
+      }
+      const g = groupsMap.get(key);
+      g.count++;
+      g.indices.push(idx);
+    });
+    const groups = [...groupsMap.values()];
+    const summary = {
+      totalGroups: groups.length,
+      matched: groups.filter(g => g.status === 'matched').length,
+      needsReview: groups.filter(g => g.status === 'review').length,
+      ambiguous: groups.filter(g => g.status === 'ambiguous').length,
+      unmatched: groups.filter(g => g.status === 'unmatched').length
+    };
+    return {groups, summary};
+  }
+  function applyProductReconciliation(acceptedTransactions = [], groups = [], decisions = {}, products = [], aliases = [], nowIso = new Date().toISOString()) {
+    const txs = (Array.isArray(acceptedTransactions) ? acceptedTransactions : []).map(t => ({...t}));
+    let nextProducts = Array.isArray(products) ? products.slice() : [];
+    let nextAliases = Array.isArray(aliases) ? aliases.slice() : [];
+    let linked = 0, created = 0, unresolved = 0;
+    const indexToMaster = new Map();
+
+    for (const g of (Array.isArray(groups) ? groups : [])) {
+      const decision = decisions && decisions[g.key]
+        ? decisions[g.key]
+        : (g.status === 'matched' && g.suggestedProductId ? {type: 'link', productId: g.suggestedProductId} : {type: 'unresolved'});
+
+      let masterId = null;
+      if (decision.type === 'link' && text(decision.productId)) {
+        const target = nextProducts.find(p => p.id === text(decision.productId));
+        if (!target) throw new Error(`Selected product "${decision.productId}" was not found in Product Master.`);
+        masterId = target.id;
+        linked += g.indices.length;
+        if (decision.addAlias && normalizeAliasText(g.product_name) !== normalizeAliasText(target.name)) {
+          const already = nextAliases.some(a => a.product_id === target.id && normalizeAliasText(a.alias) === normalizeAliasText(g.product_name));
+          if (!already) {
+            nextAliases = addProductAlias(nextProducts, nextAliases, target.id, g.product_name, nowIso).aliases;
+          }
+        }
+      } else if (decision.type === 'create') {
+        const res = createProduct(nextProducts, {
+          name: text(decision.name) || g.product_name,
+          sku: decision.sku !== undefined ? decision.sku : g.sku,
+          category: text(decision.category) || g.category || 'Uncategorised'
+        }, nowIso);
+        nextProducts = res.products;
+        masterId = res.product.id;
+        created++;
+        linked += g.indices.length;
+      } else {
+        unresolved += g.indices.length;
+      }
+
+      if (masterId) {
+        for (const idx of g.indices) indexToMaster.set(idx, masterId);
+      }
+    }
+
+    const updatedTxs = txs.map((t, idx) => {
+      const mid = indexToMaster.get(idx);
+      return mid ? {...t, master_product_id: mid} : t;
+    });
+
+    return {
+      transactions: updatedTxs,
+      products: nextProducts,
+      aliases: nextAliases,
+      summary: {linked, created, unresolved}
+    };
+  }
+  function createImportRecord(raw, nowIso = new Date().toISOString()) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Import record must be an object.');
+    const filename = text(raw.filename);
+    if (!filename) throw new Error('Import filename is required.');
+    const source_type = text(raw.source_type).toLowerCase() === 'xlsx' ? 'xlsx' : 'csv';
+    const mode = text(raw.mode).toLowerCase() === 'replace' ? 'replace' : 'append';
+    const total_rows = Math.max(0, Number(raw.total_rows || 0));
+    const accepted_rows = Math.max(0, Number(raw.accepted_rows || 0));
+    const rejected_rows = Math.max(0, Number(raw.rejected_rows || 0));
+    const duplicate_rows = Math.max(0, Number(raw.duplicate_rows || 0));
+    const rec = raw.reconciliation_summary && typeof raw.reconciliation_summary === 'object'
+      ? {
+          linked: Math.max(0, Number(raw.reconciliation_summary.linked || 0)),
+          created: Math.max(0, Number(raw.reconciliation_summary.created || 0)),
+          unresolved: Math.max(0, Number(raw.reconciliation_summary.unresolved || 0))
+        }
+      : {linked: 0, created: 0, unresolved: accepted_rows};
+    const headers = Array.isArray(raw.headers) ? raw.headers.map(h => text(h)).filter(Boolean) : [];
+    const rejected_sample = Array.isArray(raw.rejected_sample)
+      ? raw.rejected_sample.slice(0, 50).map(r => ({
+          sourceRow: Number(r.sourceRow || 0),
+          errors: Array.isArray(r.errors) ? r.errors.map(e => String(e)) : [],
+          values: r.values && typeof r.values === 'object' ? {...r.values} : {}
+        }))
+      : [];
+    return {
+      id: text(raw.id) || makeId('IMP'),
+      filename,
+      source_type,
+      worksheet: text(raw.worksheet) || null,
+      mode,
+      total_rows,
+      accepted_rows,
+      rejected_rows,
+      duplicate_rows,
+      reconciliation_summary: rec,
+      mapping: raw.mapping && typeof raw.mapping === 'object' ? {...raw.mapping} : {},
+      headers,
+      rejected_sample,
+      created_at: text(raw.created_at) || nowIso
+    };
+  }
+  function appendImportHistory(history = [], rawRecord, maxEntries = 100, nowIso = new Date().toISOString()) {
+    const list = Array.isArray(history) ? history : [];
+    const entry = createImportRecord(rawRecord, nowIso);
+    return {entry, history: [entry, ...list].slice(0, Math.max(1, Number(maxEntries || 100)))};
+  }
+  function buildRejectedRowsReport(rejected = [], headers = []) {
+    const cols = Array.isArray(headers) ? headers : [];
+    const rows = (Array.isArray(rejected) ? rejected : []).map(r => [
+      r.sourceRow,
+      Array.isArray(r.errors) ? r.errors.join('; ') : '',
+      ...cols.map(h => (r.values && r.values[h] !== undefined ? r.values[h] : ''))
+    ]);
+    return {headers: ['source_row', 'errors', ...cols], rows};
+  }
+  return {REQUIRED, IMPORT_FIELDS, HEADER_ALIASES, makeId, validateDate, validateTransaction, validateStoredTransactions, loadWorkspaceState, validateProduct, createProduct, updateProduct, setProductActive, deactivateProduct, addProductAlias, removeProductAlias, findAliasConflicts, matchProductCandidates, reconcileImportProducts, applyProductReconciliation, createImportRecord, appendImportHistory, buildRejectedRowsReport, parseCSV, parseCSVDocument, parseXLSXDocument, suggestColumnMapping, previewImport, validateTransactions, txMetrics, productGroup, aggregate, totalMetrics, fingerprint, findDuplicates};
+});
+</script>
 <script>
 (() => {
   'use strict';
-  const STORAGE_KEY = 'bizlens.transactions.v1';
+  const Core = window.BizLensCore;
+  if (!Core) throw new Error('BizLens core module failed to load.');
+  const LEGACY_STORAGE_KEY = 'bizlens.transactions.v1';
+  const STORAGE_KEY = 'bizlens.workspace.v2';
   const $ = (id) => document.getElementById(id);
   const money = (v) => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(v || 0);
   const number = (v) => new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(v || 0);
@@ -124,49 +870,373 @@
   const sample = [
     ['2026-01-04','PEN101','Octane Ball Pen','Pens','Lucknow',1200,18,10,6],['2026-01-12','NB201','Classmate Notebook','Notebooks','Lucknow',420,6,55,37],['2026-01-20','ART301','Sketch Pens Set','Art Supplies','Kanpur',260,4,85,54],['2026-02-03','PEN102','Gel Pen Blue','Pens','Kanpur',980,12,12,7],['2026-02-10','NB202','Long Notebook','Notebooks','Lucknow',510,8,48,31],['2026-02-18','ART302','Wax Crayons','Art Supplies','Varanasi',310,5,42,25],['2026-03-02','PEN101','Octane Ball Pen','Pens','Lucknow',1450,15,10,6],['2026-03-15','PEN103','Premium Marker','Pens','Varanasi',380,9,35,21],['2026-03-23','NB201','Classmate Notebook','Notebooks','Kanpur',470,7,55,37],['2026-04-05','ART301','Sketch Pens Set','Art Supplies','Lucknow',340,5,85,54],['2026-04-11','PEN102','Gel Pen Blue','Pens','Lucknow',1170,22,12,7],['2026-04-25','NB202','Long Notebook','Notebooks','Varanasi',590,7,48,31],['2026-05-03','PEN101','Octane Ball Pen','Pens','Kanpur',1620,20,10,6],['2026-05-14','ART302','Wax Crayons','Art Supplies','Lucknow',390,6,42,25],['2026-05-22','NB201','Classmate Notebook','Notebooks','Varanasi',530,10,55,37],['2026-06-02','PEN103','Premium Marker','Pens','Lucknow',450,8,35,21],['2026-06-17','PEN102','Gel Pen Blue','Pens','Kanpur',1320,14,12,7],['2026-06-26','NB202','Long Notebook','Notebooks','Lucknow',620,9,48,31],['2026-07-04','ART301','Sketch Pens Set','Art Supplies','Kanpur',410,8,85,54],['2026-07-18','PEN101','Octane Ball Pen','Pens','Varanasi',1810,24,10,6],['2026-07-24','NB201','Classmate Notebook','Notebooks','Lucknow',650,11,55,37],['2026-08-05','PEN102','Gel Pen Blue','Pens','Lucknow',1480,19,12,7],['2026-08-14','ART302','Wax Crayons','Art Supplies','Kanpur',430,7,42,25],['2026-08-26','PEN103','Premium Marker','Pens','Lucknow',510,11,35,21],['2026-09-07','NB202','Long Notebook','Notebooks','Kanpur',710,12,48,31],['2026-09-18','PEN101','Octane Ball Pen','Pens','Lucknow',1950,21,10,6],['2026-09-25','ART301','Sketch Pens Set','Art Supplies','Varanasi',470,6,85,54],['2026-10-04','PEN102','Gel Pen Blue','Pens','Varanasi',1530,26,12,7],['2026-10-16','NB201','Classmate Notebook','Notebooks','Kanpur',740,14,55,37],['2026-10-27','PEN103','Premium Marker','Pens','Lucknow',570,15,35,21],['2026-11-03','PEN101','Octane Ball Pen','Pens','Lucknow',2100,24,10,6],['2026-11-07','ART302','Wax Crayons','Art Supplies','Varanasi',490,9,42,25],['2026-11-12','NB202','Long Notebook','Notebooks','Lucknow',790,15,48,31]
   ].map((r,i)=>({transaction_id:`DEMO-${String(i+1).padStart(3,'0')}`,date:r[0],product_id:r[1],product_name:r[2],category:r[3],region:r[4],quantity:r[5],returned_units:r[6],unit_price:r[7],unit_cost:r[8],is_demo:true}));
+  let dataLoadState = 'demo';
+  let dataLoadWarning = '';
+  let dataLoadRawBackup = null;
+  let products = [];
+  let aliases = [];
+  let importHistory = [];
   let transactions = loadData();
   let activeView = 'overview';
   let filtered = [];
-  function loadData(){ try { const raw=localStorage.getItem(STORAGE_KEY); if(raw){const p=JSON.parse(raw); if(Array.isArray(p)) return p;} } catch(e){} return structuredClone(sample); }
-  function persist(){ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(transactions));}catch(e){toast('Could not save to browser storage. Export a backup and reduce the dataset.');} }
+  function loadData(){
+    let v2Raw = null, v1Raw = null;
+    try {
+      v2Raw = localStorage.getItem(STORAGE_KEY);
+      v1Raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+    } catch (e) {
+      dataLoadState = 'error';
+      dataLoadWarning = `Saved BizLens data could not be read (${e.message}). Demo data was not loaded and the stored value was not overwritten.`;
+      return [];
+    }
+    const loaded = Core.loadWorkspaceState(v2Raw, v1Raw);
+    dataLoadState = loaded.state;
+    dataLoadWarning = loaded.warning;
+    dataLoadRawBackup = loaded.rawBackup;
+    products = loaded.workspace.products;
+    aliases = loaded.workspace.aliases;
+    importHistory = loaded.workspace.importHistory || [];
+    if (loaded.state === 'demo') return structuredClone(sample);
+    if (loaded.migratedFromV1 && loaded.state === 'saved' && !loaded.rawBackup) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded.workspace)); } catch (_) {}
+    }
+    return loaded.workspace.transactions;
+  }
+  function updateDataNotice(){
+    const el = $('dataStateNotice'); if (!el) return;
+    if (dataLoadState === 'demo') el.innerHTML = '<strong>Illustrative demo data is loaded.</strong> These sample figures are not real business results.';
+    else if (dataLoadState === 'error') el.innerHTML = `<strong>Storage recovery warning.</strong> ${safe(dataLoadWarning)}`;
+    else if (dataLoadWarning) el.innerHTML = `<strong>Data quality warning.</strong> ${safe(dataLoadWarning)}`;
+    else el.innerHTML = '<strong>Your saved data is loaded.</strong> Records are stored only in this browser.';
+  }
+  function persist(){ if(dataLoadState==='error'){toast('Saving is blocked because existing browser data could not be read. Export/recover it or explicitly clear it first.');return false;} try{if(dataLoadRawBackup!==null){localStorage.setItem(`${STORAGE_KEY}.backup.${Date.now()}`,dataLoadRawBackup);dataLoadRawBackup=null;}const workspace={schemaVersion:2,transactions,products,aliases,importHistory};localStorage.setItem(STORAGE_KEY,JSON.stringify(workspace));dataLoadState='saved';dataLoadWarning='';updateDataNotice();return true;}catch(e){toast('Could not safely save data. Existing records were left unchanged; export a backup and check browser storage.');return false;} }
   function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2700);}
-  function txMetrics(t){const net=Math.max(0,t.quantity-t.returned_units);const revenue=net*t.unit_price;const hasCost=t.unit_cost!==null&&t.unit_cost!==undefined&&t.unit_cost!==''&&Number.isFinite(Number(t.unit_cost));const cost=hasCost?net*Number(t.unit_cost):null;return {net,revenue,cost,profit:hasCost?revenue-cost:null,hasCost,returned:t.returned_units||0};}
+  function txMetrics(t){return Core.txMetrics(t);}
   function getRangeRecords(records=transactions){const range=$('dateRange').value;if(range==='all')return records;const cut=dateOffset(Number(range));return records.filter(t=>t.date>=cut);}
   function applyFilters(){let list=getRangeRecords();const cat=$('categoryFilter')?.value||'all';const reg=$('regionFilter')?.value||'all';if(cat!=='all')list=list.filter(t=>t.category===cat);if(reg!=='all')list=list.filter(t=>t.region===reg);filtered=list;const range=$('dateRange').value;$('filterSummary').textContent=`${number(list.length)} records · ${range==='all'?'all dates':`last ${range} days`}`;renderAll();}
-  function aggregate(records, key){const map=new Map();for(const t of records){const k=key(t)||'Uncategorised';if(!map.has(k))map.set(k,{key:k,quantity:0,returned:0,net:0,revenue:0,cost:0,profit:0,costCount:0,records:0});const a=map.get(k),m=txMetrics(t);a.quantity+=t.quantity;a.returned+=m.returned;a.net+=m.net;a.revenue+=m.revenue;a.records++;if(m.hasCost){a.cost+=m.cost;a.profit+=m.profit;a.costCount++;}}return [...map.values()].map(a=>{const hasProfit=a.costCount===a.records&&a.records>0;return {...a,profit:hasProfit?a.profit:null,margin:hasProfit&&a.revenue?a.profit/a.revenue*100:null,returnRate:a.quantity?a.returned/a.quantity*100:0,hasProfit};});}
-  function totalMetrics(records){let revenue=0,cost=0,profitCount=0,units=0,qty=0,returns=0,recordsWithCost=0;for(const t of records){const m=txMetrics(t);revenue+=m.revenue;units+=m.net;qty+=t.quantity;returns+=m.returned;if(m.hasCost){cost+=m.cost;profitCount++;}}const allCostsPresent=records.length>0&&profitCount===records.length;return {revenue,cost,profit:allCostsPresent?revenue-cost:null,units,qty,returns,margin:allCostsPresent&&revenue?(revenue-cost)/revenue*100:null,products:new Set(records.map(t=>t.product_id||t.product_name)).size,records:records.length,costCount:profitCount};}
+  function aggregate(records, key){return Core.aggregate(records,key);}
+  function productGroup(t){return Core.productGroup(t,products);}
+  function totalMetrics(records){return Core.totalMetrics(records,products);}
   function kpiHtml(label,value,foot,icon){return `<div class="card kpi"><div class="kpi-top"><span>${label}</span><span class="kpi-icon">${icon}</span></div><div class="kpi-value">${value}</div><div class="kpi-foot">${foot}</div></div>`;}
   function populateFilters(){const cats=[...new Set(transactions.map(t=>t.category||'Uncategorised'))].sort();const regs=[...new Set(transactions.map(t=>t.region||'Unspecified'))].sort();for(const id of ['categoryFilter','productCategoryFilter']){const el=$(id),old=el.value;el.innerHTML='<option value="all">All categories</option>'+cats.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join('');el.value=cats.includes(old)?old:'all';}const r=$('regionFilter'),old=r.value;r.innerHTML='<option value="all">All regions</option>'+regs.map(c=>`<option value="${safe(c)}">${safe(c)}</option>`).join('');r.value=regs.includes(old)?old:'all';}
   function chartSvg(months){const data=months.length?months:[{label:'No data',revenue:0}];const W=660,H=220,L=46,R=18,T=18,B=34,innerW=W-L-R,innerH=H-T-B,max=Math.max(1,...data.map(d=>d.revenue)),pts=data.map((d,i)=>({x:L+(data.length===1?innerW/2:i*innerW/(data.length-1)),y:T+innerH-(d.revenue/max*innerH),d}));let path=pts.map((p,i)=>`${i?'L':'M'} ${p.x} ${p.y}`).join(' ');let area=path+` L ${pts[pts.length-1].x} ${T+innerH} L ${pts[0].x} ${T+innerH} Z`;let grids=[0,.25,.5,.75,1].map(v=>{const y=T+innerH-v*innerH;return `<line class="chart-grid" x1="${L}" y1="${y}" x2="${W-R}" y2="${y}"/><text class="chart-label" x="${L-8}" y="${y+3}" text-anchor="end">${compact(max*v)}</text>`}).join('');let labels=pts.map(p=>`<text class="chart-label" x="${p.x}" y="${H-9}" text-anchor="middle">${safe(p.d.label)}</text>`).join('');let dots=pts.map(p=>`<circle class="chart-dot" cx="${p.x}" cy="${p.y}" r="4"><title>${safe(p.d.label)}: ${money(p.d.revenue)}</title></circle>`).join('');return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue line chart"><defs><linearGradient id="areaGrad" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#6380f4" stop-opacity=".2"/><stop offset="100%" stop-color="#6380f4" stop-opacity="0"/></linearGradient></defs>${grids}<path class="chart-area" d="${area}"/><path class="chart-line" d="${path}"/>${dots}${labels}</svg>`;}
   function compact(v){if(v>=100000)return `₹${(v/100000).toFixed(1)}L`;if(v>=1000)return `₹${(v/1000).toFixed(0)}k`;return `₹${Math.round(v)}`;}
   function monthRows(records){const map=new Map();for(const t of records){const k=t.date.slice(0,7);if(!map.has(k))map.set(k,{key:k,label:new Date(k+'-02').toLocaleDateString('en-IN',{month:'short',year:'2-digit'}),revenue:0,units:0,profit:0,costCount:0,records:0});const a=map.get(k),m=txMetrics(t);a.revenue+=m.revenue;a.units+=m.net;a.records++;if(m.hasCost){a.profit+=m.profit;a.costCount++;}}return [...map.values()].sort((a,b)=>a.key.localeCompare(b.key)).slice(-12).map(a=>{const hasProfit=a.costCount===a.records&&a.records>0;return {...a,profit:hasProfit?a.profit:null,costCount:hasProfit?a.costCount:0,margin:hasProfit&&a.revenue?a.profit/a.revenue*100:null};});}
   function statusFor(p){if(p.profit!==null&&p.profit<0)return ['Loss-making','pill-bad'];if(p.returnRate>=5)return ['High returns','pill-warn'];if(p.revenue===0||p.net===0)return ['No net sales','pill-warn'];return ['Performing','pill-good'];}
-  function renderAll(){populateFilters();renderOverview(filtered);renderProducts(filtered);renderTrends(filtered);renderRecords();}
-  function renderOverview(records){const t=totalMetrics(records);$('kpis').innerHTML=[kpiHtml('Net revenue',money(t.revenue),'After recorded unit returns','₹'),kpiHtml('Gross profit',t.profit===null?'Not available':money(t.profit),t.profit===null?'Add unit cost to calculate':'Before overheads and tax','↗'),kpiHtml('Net units sold',number(t.units),'Quantity less returned units','▣'),kpiHtml('Active products',number(t.products),'Distinct product IDs / names','◫')].join('');const months=monthRows(records);$('revenueChart').innerHTML=chartSvg(months);const prod=aggregate(records,x=>x.product_name).sort((a,b)=>b.revenue-a.revenue);$('topProducts').innerHTML=barHtml(prod.slice(0,5).map(p=>({label:p.key,value:p.revenue})),money);const cats=aggregate(records,x=>x.category).sort((a,b)=>b.revenue-a.revenue);$('categoryMix').innerHTML=barHtml(cats,money);$('overviewTable').innerHTML=prod.slice(0,8).map(p=>{const [st,cl]=statusFor(p);return `<tr><td><div class="product-cell"><span class="product-chip">${safe(p.key.slice(0,2).toUpperCase())}</span>${safe(p.key)}</div></td><td>${number(p.net)}</td><td><strong>${money(p.revenue)}</strong></td><td>${p.hasProfit?money(p.profit):'<span class="muted">Not available</span>'}</td><td>${p.margin===null?'—':pct(p.margin)}</td><td><span class="pill ${cl}">${st}</span></td></tr>`}).join('')||emptyRow(6,'No transactions yet');$('insights').innerHTML=insightHtml(records,prod,cats,t);}
+  function renderAll(){populateFilters();renderOverview(filtered);renderProducts(filtered);renderTrends(filtered);renderRecords();renderCatalog();renderImportHistory();}
+  function renderCatalog(){
+    const conflicts = Core.findAliasConflicts(aliases);
+    const conflictSet = new Set(conflicts.map(c => c.normalized_alias));
+    const conflictEl = $('catalogConflictNotice');
+    if (conflictEl) {
+      if (conflicts.length) {
+        conflictEl.classList.remove('hidden');
+        conflictEl.innerHTML = `<strong>Ambiguous alias warning:</strong> ${conflicts.length} alias(es) are linked to multiple products (${conflicts.map(c => safe(c.normalized_alias)).join(', ')}). Review aliases before matching imports.`;
+      } else {
+        conflictEl.classList.add('hidden');
+        conflictEl.innerHTML = '';
+      }
+    }
+    const activeCount = products.filter(p => p.active).length;
+    const skuCount = products.filter(p => Boolean(p.sku)).length;
+    $('catalogKpis').innerHTML = [
+      kpiHtml('Total products', number(products.length), `${number(activeCount)} active · ${number(products.length - activeCount)} inactive`, '◪'),
+      kpiHtml('Active products', number(activeCount), 'Available for new matching', '✓'),
+      kpiHtml('Products with SKU', number(skuCount), `${number(products.length - skuCount)} without SKU`, '#'),
+      kpiHtml('Linked aliases', number(aliases.length), conflicts.length ? `${conflicts.length} ambiguous conflict(s)` : 'No alias conflicts', '⇄')
+    ].join('');
+    const q = ($('catalogSearch')?.value || '').trim().toLowerCase();
+    const statusFilter = $('catalogStatusFilter')?.value || 'all';
+    const rows = products.filter(p => {
+      if (statusFilter === 'active' && !p.active) return false;
+      if (statusFilter === 'inactive' && p.active) return false;
+      if (!q) return true;
+      const pAliases = aliases.filter(a => a.product_id === p.id).map(a => a.alias).join(' ');
+      return [p.id, p.name, p.sku || '', p.category, pAliases].join(' ').toLowerCase().includes(q);
+    }).sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name));
+    $('catalogCount').textContent = `(${rows.length})`;
+    $('catalogTable').innerHTML = rows.map(p => {
+      const pAliases = aliases.filter(a => a.product_id === p.id);
+      const aliasBadges = pAliases.length
+        ? pAliases.map(a => `<span class="pill ${conflictSet.has(a.normalized_alias) ? 'pill-warn' : 'pill-good'}" style="margin-right:4px">${safe(a.alias)}</span>`).join('')
+        : '<span class="muted">None</span>';
+      const statusPill = p.active ? '<span class="pill pill-good">Active</span>' : '<span class="pill pill-warn">Inactive</span>';
+      const toggleLabel = p.active ? 'Deactivate' : 'Reactivate';
+      return `<tr><td><div class="product-cell"><span class="product-chip">${safe(p.name.slice(0,2).toUpperCase())}</span><div>${safe(p.name)}<div class="muted" style="font-size:9px;font-weight:500">${safe(p.id)}</div></div></div></td><td>${p.sku ? `<strong>${safe(p.sku)}</strong>` : '<span class="muted">— Optional</span>'}</td><td>${safe(p.category)} <span class="muted">· ${safe(p.unit_of_measure)}</span></td><td style="white-space:normal;max-width:240px">${aliasBadges}</td><td>${statusPill}</td><td><button class="panel-action catalog-edit" data-id="${safe(p.id)}">Edit</button> · <button class="panel-action catalog-aliases" data-id="${safe(p.id)}">Aliases</button> · <button class="panel-action catalog-toggle" data-id="${safe(p.id)}" style="color:${p.active ? 'var(--red)' : 'var(--green)'}">${toggleLabel}</button></td></tr>`;
+    }).join('') || emptyRow(6, products.length ? 'No products match this filter' : 'No products in Product Master yet. Click "＋ Add product" to create one.');
+  }
+  function renderOverview(records){const t=totalMetrics(records);$('kpis').innerHTML=[kpiHtml('Net revenue',money(t.revenue),'After recorded unit returns','₹'),kpiHtml('Gross profit',t.profit===null?'Not available':money(t.profit),t.profit===null?'Add unit cost to calculate':'Before overheads and tax','↗'),kpiHtml('Net units sold',number(t.units),'Quantity less returned units','▣'),kpiHtml('Active products',number(t.products),'Distinct product IDs / names','◫')].join('');const months=monthRows(records);$('revenueChart').innerHTML=chartSvg(months);const prod=aggregate(records,productGroup).sort((a,b)=>b.revenue-a.revenue);$('topProducts').innerHTML=barHtml(prod.slice(0,5).map(p=>({label:p.key,value:p.revenue})),money);const cats=aggregate(records,x=>x.category).sort((a,b)=>b.revenue-a.revenue);$('categoryMix').innerHTML=barHtml(cats,money);$('overviewTable').innerHTML=prod.slice(0,8).map(p=>{const [st,cl]=statusFor(p);const unres = products.length && !p.isMasterLinked ? ' <span class="pill pill-warn" style="margin-left:4px">Unresolved</span>' : ''; return `<tr><td><div class="product-cell"><span class="product-chip">${safe(p.key.slice(0,2).toUpperCase())}</span><span>${safe(p.key)}${unres}</span></div></td><td>${number(p.net)}</td><td><strong>${money(p.revenue)}</strong></td><td>${p.hasProfit?money(p.profit):'<span class="muted">Not available</span>'}</td><td>${p.margin===null?'—':pct(p.margin)}</td><td><span class="pill ${cl}">${st}</span></td></tr>`}).join('')||emptyRow(6,'No transactions yet');$('insights').innerHTML=insightHtml(records,prod,cats,t);}
   function barHtml(items,formatter){if(!items.length)return '<div class="empty">No data available</div>';const max=Math.max(1,...items.map(x=>x.value));return items.map(x=>`<div class="bar-row"><div class="bar-name" title="${safe(x.label)}">${safe(x.label)}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(1,x.value/max*100)}%"></div></div><div class="bar-value">${formatter(x.value)}</div></div>`).join('');}
   function insightHtml(records,products,cats,t){if(!records.length)return '<div class="empty"><strong>No data to analyse</strong><p>Add or upload transactions to see insights.</p></div>';const out=[];const top=products[0];if(top)out.push({kind:'good',icon:'↗',title:'Top revenue product',text:`${top.key} generated ${money(top.revenue)} in net revenue in the selected period.`});const low=[...products].filter(p=>p.revenue>0).sort((a,b)=>a.revenue-b.revenue)[0];if(low&&products.length>1)out.push({kind:'warn',icon:'!',title:'Lowest revenue product',text:`${low.key} generated ${money(low.revenue)}. Review its pricing, demand and availability before making changes.`});const returns=products.filter(p=>p.returnRate>=5).sort((a,b)=>b.returnRate-a.returnRate)[0];if(returns)out.push({kind:'warn',icon:'!',title:'Return rate needs attention',text:`${returns.key} has a ${pct(returns.returnRate)} return rate in the available records. Check return reasons and data accuracy.`});const missing=records.filter(t=>t.unit_cost===null||t.unit_cost===undefined||t.unit_cost==='').length;if(missing)out.push({kind:'warn',icon:'i',title:'Profit data is incomplete',text:`${number(missing)} records have no unit cost. Add cost data before comparing product profitability.`});if(!out.length)out.push({kind:'good',icon:'✓',title:'No major flags detected',text:'No negative gross-profit products or high-return-rate products were found in these records. This is not a guarantee of business health.'});return out.slice(0,4).map(o=>`<div class="insight"><span class="insight-mark ${o.kind}">${o.icon}</span><div><strong>${o.title}</strong><p>${o.text}</p></div></div>`).join('');}
-  function renderProducts(records){const category=$('productCategoryFilter').value||'all';let list=records;if(category!=='all')list=list.filter(t=>t.category===category);let a=aggregate(list,x=>x.product_name);const sort=$('productSort').value;const sortKey={revenue:'revenue',profit:'profit',units:'net',margin:'margin',returns:'returnRate'}[sort];a.sort((x,y)=>(y[sortKey]??-Infinity)-(x[sortKey]??-Infinity));const total=totalMetrics(list);$('productKpis').innerHTML=[kpiHtml('Products analysed',number(a.length),'In the current selection','◫'),kpiHtml('Revenue',money(total.revenue),'After recorded returns','₹'),kpiHtml('Gross profit',total.profit===null?'Not available':money(total.profit),'Where unit cost is supplied','↗'),kpiHtml('Returned units',number(total.returns),`Return rate ${pct(total.qty?total.returns/total.qty*100:0)}`,'↩')].join('');$('productBars').innerHTML=barHtml([...a].sort((x,y)=>y.revenue-x.revenue).slice(0,10).map(p=>({label:p.key,value:p.revenue})),money);$('productTable').innerHTML=a.map(p=>{const [st,cl]=statusFor(p);return `<tr><td><div class="product-cell"><span class="product-chip">${safe(p.key.slice(0,2).toUpperCase())}</span>${safe(p.key)}</div></td><td>${safe(p.records?list.find(t=>t.product_name===p.key)?.category||'—':'—')}</td><td>${number(p.net)}</td><td><strong>${money(p.revenue)}</strong></td><td>${p.hasProfit?money(p.profit):'<span class="muted">Not available</span>'}</td><td>${p.margin===null?'—':pct(p.margin)}</td><td>${pct(p.returnRate)}</td><td><span class="pill ${cl}">${st}</span></td></tr>`}).join('')||emptyRow(8,'No products match this filter');}
+  function renderProducts(records){const category=$('productCategoryFilter').value||'all';let list=records;if(category!=='all')list=list.filter(t=>t.category===category);let a=aggregate(list,productGroup);const sort=$('productSort').value;const sortKey={revenue:'revenue',profit:'profit',units:'net',margin:'margin',returns:'returnRate'}[sort];a.sort((x,y)=>(y[sortKey]??-Infinity)-(x[sortKey]??-Infinity));const total=totalMetrics(list);$('productKpis').innerHTML=[kpiHtml('Products analysed',number(a.length),'In the current selection','◫'),kpiHtml('Revenue',money(total.revenue),'After recorded returns','₹'),kpiHtml('Gross profit',total.profit===null?'Not available':money(total.profit),'Where unit cost is supplied','↗'),kpiHtml('Returned units',number(total.returns),`Return rate ${pct(total.qty?total.returns/total.qty*100:0)}`,'↩')].join('');$('productBars').innerHTML=barHtml([...a].sort((x,y)=>y.revenue-x.revenue).slice(0,10).map(p=>({label:p.key,value:p.revenue})),money);$('productTable').innerHTML=a.map(p=>{const [st,cl]=statusFor(p);const unres = products.length && !p.isMasterLinked ? ' <span class="pill pill-warn" style="margin-left:4px">Unresolved</span>' : ''; const catLabel = p.masterCategory || (p.records?list.find(t=>productGroup(t).id===p.id)?.category||'—':'—'); return `<tr><td><div class="product-cell"><span class="product-chip">${safe(p.key.slice(0,2).toUpperCase())}</span><span>${safe(p.key)}${unres}</span></div></td><td>${safe(catLabel)}</td><td>${number(p.net)}</td><td><strong>${money(p.revenue)}</strong></td><td>${p.hasProfit?money(p.profit):'<span class="muted">Not available</span>'}</td><td>${p.margin===null?'—':pct(p.margin)}</td><td>${pct(p.returnRate)}</td><td><span class="pill ${cl}">${st}</span></td></tr>`}).join('')||emptyRow(8,'No products match this filter');}
   function renderTrends(records){const months=monthRows(records);const t=totalMetrics(records);$('trendKpis').innerHTML=[kpiHtml('Months available',number(months.length),'Based on transaction dates','◷'),kpiHtml('Total net revenue',money(t.revenue),'Selected period','₹'),kpiHtml('Net units',number(t.units),'After returns','▣'),kpiHtml('Gross profit',t.profit===null?'Not available':money(t.profit),'Where cost is available','↗')].join('');$('trendRevenueChart').innerHTML=chartSvg(months);$('monthlyUnits').innerHTML=barHtml(months.slice(-8).map(m=>({label:m.label,value:m.units})),number);$('monthlyTable').innerHTML=[...months].reverse().map(m=>`<tr><td><strong>${safe(m.label)}</strong></td><td>${number(m.units)}</td><td>${money(m.revenue)}</td><td>${m.costCount?money(m.profit):'<span class="muted">Not available</span>'}</td><td>${m.margin===null?'—':pct(m.margin)}</td></tr>`).join('')||emptyRow(5,'No date data available');}
   function emptyRow(cols,msg){return `<tr><td colspan="${cols}" class="empty">${msg}</td></tr>`;}
+  function renderImportHistory(){
+    const el=$('importHistoryTable'); if(!el)return;
+    $('importHistoryCount').textContent=`(${importHistory.length})`;
+    el.innerHTML=importHistory.map(h=>{
+      const dt=new Date(h.created_at);
+      const when=Number.isNaN(dt.getTime())?safe(h.created_at):dt.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+      const rec=h.reconciliation_summary||{linked:0,created:0,unresolved:0};
+      const errBtn=h.rejected_rows>0&&Array.isArray(h.rejected_sample)&&h.rejected_sample.length
+        ? `<button class="panel-action download-history-errors" data-import-id="${safe(h.id)}">Download (${h.rejected_rows})</button>`
+        : (h.rejected_rows>0?`<span class="pill pill-warn">${h.rejected_rows} rejected</span>`:'<span class="pill pill-good">Clean</span>');
+      return `<tr><td>${safe(when)}</td><td><strong>${safe(h.filename)}</strong><div class="muted" style="font-size:9px">${safe(h.source_type.toUpperCase())}${h.worksheet?` · ${safe(h.worksheet)}`:''}</div></td><td>${h.mode==='replace'?'Replace':'Append'}</td><td><strong>${number(h.accepted_rows)}</strong> imported <span class="muted">/ ${number(h.total_rows)} total · ${number(h.duplicate_rows)} dup</span></td><td class="muted">${number(rec.linked)} linked · ${number(rec.created)} new · ${number(rec.unresolved)} unresolved</td><td>${errBtn}</td></tr>`;
+    }).join('')||emptyRow(6,'No imports recorded yet');
+  }
   function renderRecords(){const q=$('recordSearch').value.trim().toLowerCase();const rows=[...transactions].filter(t=>[t.product_name,t.product_id,t.category,t.region].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));$('recordCount').textContent=`(${rows.length})`;$('recordsTable').innerHTML=rows.slice(0,300).map(t=>`<tr><td>${safe(t.date)}</td><td><strong>${safe(t.product_name)}</strong><div class="muted" style="font-size:9px">${safe(t.product_id||'')}</div></td><td>${safe(t.category||'—')}</td><td>${safe(t.region||'—')}</td><td>${number(t.quantity)}</td><td>${number(t.returned_units)}</td><td>${money(t.unit_price)}</td><td>${t.unit_cost===null||t.unit_cost===undefined?'—':money(t.unit_cost)}</td><td><button class="panel-action delete-record" data-id="${safe(t.transaction_id)}">Delete</button></td></tr>`).join('')||emptyRow(9,'No matching records');if(rows.length>300)toast('Showing the latest 300 matching rows. Export for the complete dataset.');}
   function csvEscape(v){const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
   function downloadCsv(filename,headers,rows){const csv=[headers,...rows].map(r=>r.map(csvEscape).join(',')).join('\r\n');const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast(`${filename} downloaded`);}
   const TX_HEADERS=['transaction_id','date','product_id','product_name','category','region','quantity','returned_units','unit_price','unit_cost'];
   function transactionRows(records=transactions){return records.map(t=>TX_HEADERS.map(k=>t[k]??''));}
-  function productExportRows(records){return aggregate(records,t=>t.product_name).map(p=>[p.key,p.net,p.returned,p.revenue,p.hasProfit?p.profit:'',p.margin===null?'':p.margin.toFixed(2),p.returnRate.toFixed(2)]);}
+  function productExportRows(records){return aggregate(records,productGroup).map(p=>[p.key,p.net,p.returned,p.revenue,p.hasProfit?p.profit:'',p.margin===null?'':p.margin.toFixed(2),p.returnRate.toFixed(2)]);}
   function monthlyExportRows(records){return monthRows(records).map(m=>[m.key,m.units,m.revenue,m.costCount?m.profit:'',m.margin===null?'':m.margin.toFixed(2)]);}
   function showModal(){ $('recordModal').classList.add('open');$('fDate').value=isoDate(new Date());$('fProduct').focus(); }
   function closeModal(){ $('recordModal').classList.remove('open');$('recordForm').reset();$('fDate').value=isoDate(new Date());$('fReturned').value='0'; }
-  function addTransaction(t){transactions.push(t);persist();applyFilters();toast('Transaction added');}
-  function parseCSV(text){const rows=[];let row=[],field='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];if(quoted){if(c==='"'&&n==='"'){field+='"';i++;}else if(c==='"'){quoted=false;}else field+=c;}else if(c==='"'){quoted=true;}else if(c===','){row.push(field);field='';}else if(c==='\n'){row.push(field.replace(/\r$/,''));rows.push(row);row=[];field='';}else field+=c;}if(field.length||row.length){row.push(field.replace(/\r$/,''));rows.push(row);}if(!rows.length)throw new Error('The CSV file is empty.');const headers=rows.shift().map(h=>h.replace(/^\uFEFF/,'').trim().toLowerCase().replace(/\s+/g,'_'));return rows.filter(r=>r.some(x=>String(x).trim()!=='')).map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]??'').trim()])));}
-  function validateImported(raw){const required=['date','product_name','quantity','unit_price'];const normalized=raw.map((r,i)=>{const get=(...keys)=>{for(const k of keys){if(r[k]!==undefined&&r[k]!=='')return r[k];}return '';};const date=String(get('date','transaction_date')).slice(0,10);const quantity=Number(get('quantity','qty'));const returned=Number(get('returned_units','returns')||0);const price=Number(get('unit_price','selling_price','price'));const costRaw=get('unit_cost','cost_per_unit','cost');const cost=costRaw===''?null:Number(costRaw);const product=String(get('product_name','product','item')).trim();if(!date||Number.isNaN(Date.parse(date)))throw new Error(`Row ${i+2}: invalid date.`);if(!product)throw new Error(`Row ${i+2}: product_name is required.`);if(!Number.isFinite(quantity)||quantity<=0)throw new Error(`Row ${i+2}: quantity must be greater than zero.`);if(!Number.isFinite(returned)||returned<0||returned>quantity)throw new Error(`Row ${i+2}: returned_units must be between zero and quantity.`);if(!Number.isFinite(price)||price<0)throw new Error(`Row ${i+2}: unit_price must be zero or more.`);if(cost!==null&&(!Number.isFinite(cost)||cost<0))throw new Error(`Row ${i+2}: unit_cost must be zero or more.`);return {transaction_id:String(get('transaction_id','id')||`IMP-${Date.now()}-${i+1}`),date,product_id:String(get('product_id','sku')||''),product_name:product,category:String(get('category')||'Uncategorised'),region:String(get('region','location')||'Unspecified'),quantity,returned_units:returned,unit_price:price,unit_cost:cost};});if(!normalized.length)throw new Error('No transaction rows found.');return normalized;}
-  async function importFile(file){if(!file)return;if(file.size>5*1024*1024){toast('File is larger than 5 MB. Split it into smaller CSV files.');return;}if(!file.name.toLowerCase().endsWith('.csv')){toast('This prototype accepts CSV files. In Excel, use Save As → CSV UTF-8.');return;}try{const text=await file.text();const raw=parseCSV(text);const clean=validateImported(raw);const replace=confirm(`Validated ${clean.length} transaction rows.\n\nOK = replace current data. Cancel = add to current data.`);transactions=replace?clean:[...transactions,...clean];persist();applyFilters();toast(`${clean.length} rows imported successfully`);$('fileInput').value='';}catch(e){alert(`Import failed: ${e.message}`);}}
-  function navigate(view){activeView=view;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===`view-${view}`));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===view));const titles={overview:'Overview',products:'Product performance',trends:'Sales trends',data:'Data manager',reports:'Reports & exports'};$('crumbTitle').textContent=titles[view]||'Overview';$('sidebar').classList.remove('open');if(view==='products'||view==='trends')renderAll();}
-  function init(){ $('fDate').value=isoDate(new Date());$('dateRange').addEventListener('change',applyFilters);$('categoryFilter').addEventListener('change',applyFilters);$('regionFilter').addEventListener('change',applyFilters);$('productCategoryFilter').addEventListener('change',()=>renderProducts(filtered));$('productSort').addEventListener('change',()=>renderProducts(filtered));$('recordSearch').addEventListener('input',renderRecords);document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.go)));$('quickAdd').onclick=$('dataAdd').onclick=$('dataAdd2').onclick=showModal;$('modalClose').onclick=$('modalCancel').onclick=closeModal;$('recordModal').addEventListener('click',e=>{if(e.target===$('recordModal'))closeModal();});$('recordForm').addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.currentTarget);const quantity=Number(fd.get('quantity')),returned=Number(fd.get('returned_units')||0),costRaw=fd.get('unit_cost');if(returned>quantity){toast('Returned units cannot exceed quantity sold.');return;}const t={transaction_id:`MAN-${Date.now()}`,date:fd.get('date'),product_id:fd.get('product_id').trim(),product_name:fd.get('product_name').trim(),category:fd.get('category').trim()||'Uncategorised',region:fd.get('region').trim()||'Unspecified',quantity,returned_units:returned,unit_price:Number(fd.get('unit_price')),unit_cost:costRaw===''?null:Number(costRaw)};addTransaction(t);closeModal();});
-    const choose=()=> $('fileInput').click();$('dropZone').onclick=choose;$('dropZone').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}};$('fileInput').onchange=e=>importFile(e.target.files[0]);const dz=$('dropZone');dz.ondragover=e=>{e.preventDefault();dz.classList.add('drag');};dz.ondragleave=()=>dz.classList.remove('drag');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('drag');importFile(e.dataTransfer.files[0]);};$('overviewImport').onclick=choose;
-    $('overviewExport').onclick=$('recordsExport').onclick=$('reportTransactions').onclick=()=>downloadCsv('bizlens-transactions.csv',TX_HEADERS,transactionRows());$('productExport').onclick=$('reportProducts').onclick=()=>downloadCsv('bizlens-product-performance.csv',['product_name','net_units','returned_units','net_revenue','gross_profit','gross_margin_percent','return_rate_percent'],productExportRows(filtered));$('trendExport').onclick=$('reportMonthly').onclick=()=>downloadCsv('bizlens-monthly-trends.csv',['month','net_units','net_revenue','gross_profit','gross_margin_percent'],monthlyExportRows(filtered));$('templateDownload').onclick=()=>downloadCsv('bizlens-template.csv',TX_HEADERS,[['TXN-001',isoDate(new Date()),'SKU-001','Sample Product','General','Lucknow',100,2,50,30]]);$('sampleDownload').onclick=()=>downloadCsv('bizlens-sample-data.csv',TX_HEADERS,transactionRows(sample));$('dictionaryDownload').onclick=()=>downloadCsv('bizlens-data-dictionary.csv',['field','description','required'],[['transaction_id','Unique transaction identifier','No'],['date','Transaction date in YYYY-MM-DD format','Yes'],['product_id','SKU or product identifier','No'],['product_name','Product name','Yes'],['category','Product category','No'],['region','Sales region or location','No'],['quantity','Units sold before returns','Yes'],['returned_units','Units returned; assumed full-unit returns','No'],['unit_price','Selling price per unit in INR','Yes'],['unit_cost','Cost per unit in INR; required for gross profit','No']]);$('clearData').onclick=()=>{if(confirm('This will permanently clear all BizLens records stored in this browser. Have you exported a backup?')){transactions=[];persist();applyFilters();toast('Browser data cleared');}};$('recordsTable').addEventListener('click',e=>{const b=e.target.closest('.delete-record');if(!b)return;if(confirm('Delete this transaction?')){transactions=transactions.filter(t=>t.transaction_id!==b.dataset.id);persist();applyFilters();toast('Transaction deleted');}});$('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');applyFilters();
+  function addTransaction(t){
+    if(dataLoadState==='error'){toast('Cannot add records until the unreadable saved data is recovered or explicitly cleared.');return false;}
+    const clean = Core.validateTransaction(t, 'Manual entry');
+    const duplicate = Core.findDuplicates(transactions, [clean]);
+    if (duplicate.length) { toast('A matching transaction already exists. Review the existing record before adding it again.'); return false; }
+    transactions.push(clean);if(!persist()){transactions.pop();return false;}applyFilters();toast('Transaction added');return true;
   }
-  init();
+  function parseCSV(text){return Core.parseCSV(text);}
+  function importFile(file){
+    if(!file)return;
+    if(dataLoadState==='error'){alert('Import is blocked because existing browser data could not be read. Recover or explicitly clear the saved data first.');return;}
+    if(file.size>5*1024*1024){toast('File is larger than 5 MB. Split it into smaller files.');return;}
+    const lowerName=file.name.toLowerCase();
+    const isCsv=lowerName.endsWith('.csv'), isXlsx=lowerName.endsWith('.xlsx');
+    if(!isCsv&&!isXlsx){toast('Unsupported file. Choose a .csv or .xlsx file. Legacy .xls is not supported.');return;}
+    (async()=>{
+      const documentData=isCsv?Core.parseCSVDocument(await file.text()):await Core.parseXLSXDocument(await file.arrayBuffer());
+      const suggested=Core.suggestColumnMapping(documentData.headers);
+      openImportReview(file.name,documentData,suggested.mapping);
+    })().catch(e=>alert(`Import could not be prepared: ${e.message}`)).finally(()=>{$('fileInput').value='';});
+  }
+  function openImportReview(fileName,documentData,initialMapping){
+    let mapping={...initialMapping}, mode='append', preview, reconciliation=null, decisions={};
+    let layer=document.getElementById('bizlensImportReview');
+    if(!layer){layer=document.createElement('div');layer.id='bizlensImportReview';layer.className='modal-backdrop';layer.style.zIndex='40';layer.innerHTML=`<section class="modal" style="width:min(920px,100%)"><div class="modal-head"><div><h2>Review data import</h2><p id="importFileLabel"></p></div><button class="icon-btn" id="importClose" aria-label="Close">×</button></div><div id="importReviewBody"></div><div class="form-actions"><button class="btn btn-quiet" id="importCancel">Cancel</button><button class="btn btn-quiet" id="downloadImportErrors">Download rejected rows</button><button class="btn btn-primary" id="importCommit">Import accepted rows</button></div></section>`;document.body.appendChild(layer);}
+    const body=layer.querySelector('#importReviewBody');
+    const fieldLabels={transaction_id:'Transaction ID',date:'Date *',product_id:'Product ID / SKU',product_name:'Product name *',category:'Category',region:'Region',quantity:'Quantity *',returned_units:'Returned units',unit_price:'Unit price *',unit_cost:'Unit cost'};
+    const options=documentData.headers.map(h=>`<option value="${safe(h)}">${safe(h)}</option>`).join('');
+    function defaultDecisionValue(g){return g.status==='matched'&&g.suggestedProductId?`link:${g.suggestedProductId}`:'unresolved';}
+    function parseDecision(val){if(val&&val.startsWith('link:'))return {type:'link',productId:val.slice(5)};if(val==='create')return {type:'create'};return {type:'unresolved'};}
+    function productSelectOptions(g){
+      const candidateIds=new Set((g.candidates||[]).map(c=>c.id));
+      const available=products.filter(p=>p.active||candidateIds.has(p.id));
+      const pOpts=available.map(p=>`<option value="link:${safe(p.id)}">Link: ${safe(p.name)}${p.sku?` (${safe(p.sku)})`:''}${p.active?'':' [Inactive]'}</option>`).join('');
+      return `${pOpts}<option value="create">+ Create new product in Product Master</option><option value="unresolved">Leave unresolved (no master link)</option>`;
+    }
+    function statusBadge(g){
+      if(g.status==='matched')return `<span class="pill pill-good">Matched (${safe(g.matchedBy||'exact')})</span>`;
+      if(g.status==='ambiguous')return `<span class="pill pill-warn">Ambiguous (${g.candidates.length} matches)</span>`;
+      if(g.status==='review')return `<span class="pill pill-warn">Inactive product</span>`;
+      return `<span class="pill" style="background:#f1f3f8;color:#526078">Unmatched</span>`;
+    }
+    function refresh(){
+      try{preview=Core.previewImport(documentData,mapping,transactions,mode);}
+      catch(e){preview=null;}
+      reconciliation=preview&&preview.accepted.length?Core.reconcileImportProducts(preview.accepted,products,aliases):null;
+      const requiredMissing=Core.REQUIRED.filter(f=>!mapping[f]);
+      const stats=preview?`<div class="notice"><strong>${preview.accepted.length} ready to import</strong> · ${preview.rejected.length} rejected · ${preview.duplicates.length} possible duplicates · ${preview.totalRows} source rows</div>`:`<div class="notice"><strong>Mapping incomplete.</strong> Select a source column for each required field: ${requiredMissing.join(', ')||'resolve duplicate mappings'}.</div>`;
+      const mappingUI=Core.IMPORT_FIELDS.map(field=>`<div class="field"><label>${fieldLabels[field]}</label><select data-map-field="${field}"><option value="">— Not mapped —</option>${options}</select></div>`).join('');
+      const sample=documentData.rows.slice(0,5).map(r=>`<tr><td>${r.sourceRow}</td>${documentData.headers.slice(0,5).map(h=>`<td>${safe(r.values[h]||'')}</td>`).join('')}</tr>`).join('');
+      let reconcileHtml='';
+      if(reconciliation&&reconciliation.groups.length){
+        const s=reconciliation.summary;
+        const rowsHtml=reconciliation.groups.slice(0,50).map(g=>{
+          if(!decisions[g.key])decisions[g.key]=defaultDecisionValue(g);
+          return `<tr><td><strong>${safe(g.product_name)}</strong><div class="muted" style="font-size:9px">${g.sku?`SKU: ${safe(g.sku)} · `:''}${g.count} row(s)</div></td><td>${statusBadge(g)}</td><td><select class="filter-select" style="width:100%;min-width:210px" data-reconcile-key="${safe(g.key)}">${productSelectOptions(g)}</select></td></tr>`;
+        }).join('');
+        reconcileHtml=`<h3 style="font-size:13px;margin-top:16px">Product Master reconciliation</h3><p class="muted" style="font-size:11px;margin:4px 0 8px">${s.matched} exact match · ${s.ambiguous+s.needsReview} manual review · ${s.unmatched} unmatched. Ambiguous or unmatched items are never auto-merged.</p><div style="overflow:auto;max-height:200px"><table class="data-table"><thead><tr><th>Incoming product</th><th>Match status</th><th>Action</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+      }
+      body.innerHTML=`${stats}<div class="form-grid" style="margin-bottom:14px">${mappingUI}<div class="field"><label>Import mode</label><select id="importMode"><option value="append">Add to existing data</option><option value="replace">Replace existing data</option></select></div></div><h3 style="font-size:13px">Source preview (first 5 rows)</h3><div style="overflow:auto;max-height:160px"><table class="data-table"><thead><tr><th>Row</th>${documentData.headers.slice(0,5).map(h=>`<th>${safe(h)}</th>`).join('')}</tr></thead><tbody>${sample}</tbody></table></div>${reconcileHtml}<p class="muted" style="font-size:10px;margin-top:10px">Required fields are marked *. Unmapped optional fields remain blank/default. Every rejected row is retained in the downloadable error report.</p>`;
+      body.querySelectorAll('[data-map-field]').forEach(sel=>{sel.value=mapping[sel.dataset.mapField]||'';sel.onchange=()=>{decisions={};mapping[sel.dataset.mapField]=sel.value;refresh();};});
+      body.querySelector('#importMode').value=mode;body.querySelector('#importMode').onchange=e=>{decisions={};mode=e.target.value;refresh();};
+      body.querySelectorAll('[data-reconcile-key]').forEach(sel=>{const k=sel.dataset.reconcileKey;sel.value=decisions[k]||'unresolved';sel.onchange=()=>{decisions[k]=sel.value;};});
+      layer.querySelector('#importCommit').disabled=!preview||!preview.accepted.length;
+      layer.querySelector('#downloadImportErrors').disabled=!preview||!preview.rejected.length;
+    }
+    function close(){layer.classList.remove('open');}
+    layer.querySelector('#importFileLabel').textContent=`${fileName} · ${documentData.worksheet ? `${documentData.worksheet} · ` : ''}${documentData.totalRows||documentData.rows.length} data rows`;
+    layer.querySelector('#importClose').onclick=layer.querySelector('#importCancel').onclick=close;
+    layer.querySelector('#downloadImportErrors').onclick=()=>{if(!preview)return;const rep=Core.buildRejectedRowsReport(preview.rejected,documentData.headers);downloadCsv('bizlens-rejected-rows.csv',rep.headers,rep.rows);};
+    layer.querySelector('#importCommit').onclick=()=>{
+      if(!preview||!preview.accepted.length)return;
+      const summary=`Import ${preview.accepted.length} valid row(s)?\n${preview.rejected.length} rejected row(s) will be skipped.\n${preview.duplicates.length} possible duplicate(s) will be skipped.\nMode: ${mode==='replace'?'Replace current data':'Add to current data'}.`;
+      if(!confirm(summary))return;
+      const previousTx=transactions, previousProd=products, previousAliases=aliases, previousHistory=importHistory;
+      try{
+        const decisionMap={};
+        if(reconciliation){for(const g of reconciliation.groups)decisionMap[g.key]=parseDecision(decisions[g.key]||defaultDecisionValue(g));}
+        const reconciled=reconciliation?Core.applyProductReconciliation(preview.accepted,reconciliation.groups,decisionMap,products,aliases):{transactions:preview.accepted,products,aliases,summary:{linked:0,created:0,unresolved:preview.accepted.length}};
+        const histRes=Core.appendImportHistory(importHistory,{
+          filename:fileName,
+          source_type:documentData.sourceType||'csv',
+          worksheet:documentData.worksheet||null,
+          mode,
+          total_rows:preview.totalRows,
+          accepted_rows:preview.accepted.length,
+          rejected_rows:preview.rejected.length,
+          duplicate_rows:preview.duplicates.length,
+          reconciliation_summary:reconciled.summary,
+          mapping:preview.mapping,
+          headers:documentData.headers,
+          rejected_sample:preview.rejected
+        });
+        transactions=mode==='replace'?reconciled.transactions:[...transactions,...reconciled.transactions];
+        products=reconciled.products;
+        aliases=reconciled.aliases;
+        importHistory=histRes.history;
+        if(!persist()){transactions=previousTx;products=previousProd;aliases=previousAliases;importHistory=previousHistory;return;}
+        close();applyFilters();toast(`${preview.accepted.length} imported (${reconciled.summary.linked} linked, ${reconciled.summary.created} new product(s)); ${preview.rejected.length} rejected`);
+      }catch(err){
+        transactions=previousTx;products=previousProd;aliases=previousAliases;importHistory=previousHistory;
+        toast(err.message);
+      }
+    };
+    refresh();layer.classList.add('open');
+  }
+  function navigate(view){activeView=view;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===`view-${view}`));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===view));const titles={overview:'Overview',products:'Product performance',catalog:'Product master',trends:'Sales trends',data:'Data manager',reports:'Reports & exports'};$('crumbTitle').textContent=titles[view]||'Overview';$('sidebar').classList.remove('open');if(view==='products'||view==='trends'||view==='catalog')renderAll();}
+  function init(){ updateDataNotice(); $('fDate').value=isoDate(new Date());$('dateRange').addEventListener('change',applyFilters);$('categoryFilter').addEventListener('change',applyFilters);$('regionFilter').addEventListener('change',applyFilters);$('productCategoryFilter').addEventListener('change',()=>renderProducts(filtered));$('productSort').addEventListener('change',()=>renderProducts(filtered));$('recordSearch').addEventListener('input',renderRecords);document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.view)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.go)));$('quickAdd').onclick=$('dataAdd').onclick=$('dataAdd2').onclick=showModal;$('modalClose').onclick=$('modalCancel').onclick=closeModal;$('recordModal').addEventListener('click',e=>{if(e.target===$('recordModal'))closeModal();});$('recordForm').addEventListener('submit',e=>{e.preventDefault();try{const fd=new FormData(e.currentTarget);const costRaw=fd.get('unit_cost');const t={transaction_id:Core.makeId('MAN'),date:fd.get('date'),product_id:fd.get('product_id').trim(),product_name:fd.get('product_name').trim(),category:fd.get('category').trim()||'Uncategorised',region:fd.get('region').trim()||'Unspecified',quantity:fd.get('quantity'),returned_units:fd.get('returned_units')||0,unit_price:fd.get('unit_price'),unit_cost:costRaw===''?null:costRaw};if(addTransaction(t))closeModal();}catch(err){toast(err.message);}});
+    const choose=()=>{const input=$('fileInput');input.accept='.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';input.click();};const chooseCsv=()=>{const input=$('fileInput');input.accept='.csv,text/csv';input.click();};const chooseExcel=()=>{const input=$('fileInput');input.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';input.click();};$('dropZone').onclick=choose;$('dropZone').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}};$('fileInput').onchange=e=>importFile(e.target.files[0]);const dz=$('dropZone');dz.ondragover=e=>{e.preventDefault();dz.classList.add('drag');};dz.ondragleave=()=>dz.classList.remove('drag');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('drag');importFile(e.dataTransfer.files[0]);};$('overviewImport').onclick=chooseCsv;$('overviewExcelImport').onclick=chooseExcel;$('overviewManageRecords').onclick=()=>navigate('data');
+    $('overviewExport').onclick=$('recordsExport').onclick=$('reportTransactions').onclick=()=>downloadCsv('bizlens-transactions.csv',TX_HEADERS,transactionRows());$('productExport').onclick=$('reportProducts').onclick=()=>downloadCsv('bizlens-product-performance.csv',['product_name','net_units','returned_units','net_revenue','gross_profit','gross_margin_percent','return_rate_percent'],productExportRows(filtered));$('trendExport').onclick=$('reportMonthly').onclick=()=>downloadCsv('bizlens-monthly-trends.csv',['month','net_units','net_revenue','gross_profit','gross_margin_percent'],monthlyExportRows(filtered));$('templateDownload').onclick=()=>downloadCsv('bizlens-template.csv',TX_HEADERS,[['TXN-001',isoDate(new Date()),'SKU-001','Sample Product','General','Lucknow',100,2,50,30]]);$('sampleDownload').onclick=()=>downloadCsv('bizlens-sample-data.csv',TX_HEADERS,transactionRows(sample));$('dictionaryDownload').onclick=()=>downloadCsv('bizlens-data-dictionary.csv',['field','description','required'],[['transaction_id','Unique transaction identifier','No'],['date','Transaction date in YYYY-MM-DD format','Yes'],['product_id','SKU or product identifier','No'],['product_name','Product name','Yes'],['category','Product category','No'],['region','Sales region or location','No'],['quantity','Units sold before returns','Yes'],['returned_units','Units returned; assumed full-unit returns','No'],['unit_price','Selling price per unit in INR','Yes'],['unit_cost','Cost per unit in INR; required for gross profit','No']]);$('clearData').onclick=()=>{if(confirm('This will permanently clear all BizLens records stored in this browser, including unreadable saved data. Have you exported or recovered a backup?')){transactions=[];products=[];aliases=[];importHistory=[];try{localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(LEGACY_STORAGE_KEY);dataLoadState='saved';dataLoadWarning='';persist();applyFilters();toast('Browser data cleared');}catch(e){toast('Could not clear browser storage.');}}};$('recordsTable').addEventListener('click',e=>{const b=e.target.closest('.delete-record');if(!b)return;if(confirm('Delete this transaction?')){const previous=transactions;transactions=transactions.filter(t=>t.transaction_id!==b.dataset.id);if(!persist()){transactions=previous;return;}applyFilters();toast('Transaction deleted');}});    let activeAliasProductId = null;
+    function openProductModal(product = null) {
+      if (dataLoadState === 'error') { toast('Cannot modify products until unreadable saved data is recovered or cleared.'); return; }
+      $('productForm').reset();
+      $('pEditId').value = product ? product.id : '';
+      $('pName').value = product ? product.name : '';
+      $('pSku').value = product?.sku || '';
+      $('pCategory').value = product ? product.category : '';
+      $('pUnit').value = product ? product.unit_of_measure : 'unit';
+      $('productModalTitle').textContent = product ? 'Edit product' : 'Add product';
+      $('productModalSub').textContent = product ? `Internal ID: ${product.id} (permanent)` : 'Create a canonical product in Product Master. Fields marked * are required.';
+      $('productModal').classList.add('open');
+      $('pName').focus();
+    }
+    function closeProductModal() { $('productModal').classList.remove('open'); $('productForm').reset(); }
+    function renderAliasModalList() {
+      const p = products.find(x => x.id === activeAliasProductId);
+      if (!p) return;
+      $('aliasModalSub').textContent = `${p.name} · ${p.id}${p.sku ? ` · SKU: ${p.sku}` : ''}`;
+      const conflicts = new Set(Core.findAliasConflicts(aliases).map(c => c.normalized_alias));
+      const pAliases = aliases.filter(a => a.product_id === p.id);
+      $('aliasList').innerHTML = pAliases.length
+        ? pAliases.map(a => `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:6px"><div><strong>${safe(a.alias)}</strong>${conflicts.has(a.normalized_alias) ? ' <span class="pill pill-warn">Ambiguous</span>' : ''}</div><button type="button" class="panel-action remove-alias" data-alias-id="${safe(a.id)}" style="color:var(--red)">Remove</button></div>`).join('')
+        : '<div class="muted" style="font-size:12px;padding:6px 0">No aliases linked to this product yet.</div>';
+    }
+    function openAliasModal(productId) {
+      if (dataLoadState === 'error') { toast('Cannot modify aliases until unreadable saved data is recovered or cleared.'); return; }
+      activeAliasProductId = productId;
+      $('aliasForm').reset();
+      renderAliasModalList();
+      $('aliasModal').classList.add('open');
+      $('aText').focus();
+    }
+    function closeAliasModal() { $('aliasModal').classList.remove('open'); activeAliasProductId = null; }
+    $('catalogAdd').onclick = () => openProductModal(null);
+    $('productModalClose').onclick = $('productModalCancel').onclick = closeProductModal;
+    $('productModal').addEventListener('click', e => { if (e.target === $('productModal')) closeProductModal(); });
+    $('productForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (dataLoadState === 'error') { toast('Saving is blocked until unreadable saved data is recovered or cleared.'); return; }
+      const fd = new FormData(e.currentTarget);
+      const editId = String(fd.get('id') || '').trim();
+      const payload = {
+        name: String(fd.get('name') || '').trim(),
+        sku: String(fd.get('sku') || '').trim() || null,
+        category: String(fd.get('category') || '').trim() || 'Uncategorised',
+        unit_of_measure: String(fd.get('unit_of_measure') || '').trim() || 'unit'
+      };
+      const prevProducts = products;
+      try {
+        const res = editId ? Core.updateProduct(products, editId, payload) : Core.createProduct(products, payload);
+        products = res.products;
+        if (!persist()) { products = prevProducts; return; }
+        closeProductModal();
+        renderCatalog();
+        toast(editId ? 'Product updated' : 'Product added to Product Master');
+      } catch (err) {
+        products = prevProducts;
+        toast(err.message);
+      }
+    });
+    $('catalogSearch').addEventListener('input', renderCatalog);
+    $('catalogStatusFilter').addEventListener('change', renderCatalog);
+    $('catalogTable').addEventListener('click', e => {
+      const editBtn = e.target.closest('.catalog-edit');
+      if (editBtn) { const p = products.find(x => x.id === editBtn.dataset.id); if (p) openProductModal(p); return; }
+      const aliasBtn = e.target.closest('.catalog-aliases');
+      if (aliasBtn) { openAliasModal(aliasBtn.dataset.id); return; }
+      const toggleBtn = e.target.closest('.catalog-toggle');
+      if (toggleBtn) {
+        if (dataLoadState === 'error') { toast('Cannot modify products until unreadable saved data is recovered or cleared.'); return; }
+        const p = products.find(x => x.id === toggleBtn.dataset.id);
+        if (!p) return;
+        const msg = p.active
+          ? `Deactivate "${p.name}"? Historical transactions will remain preserved.`
+          : `Reactivate "${p.name}"?`;
+        if (!confirm(msg)) return;
+        const prevProducts = products;
+        try {
+          products = Core.setProductActive(products, p.id, !p.active).products;
+          if (!persist()) { products = prevProducts; return; }
+          renderCatalog();
+          toast(p.active ? 'Product deactivated' : 'Product reactivated');
+        } catch (err) {
+          products = prevProducts;
+          toast(err.message);
+        }
+      }
+    });
+    $('aliasModalClose').onclick = $('aliasModalDone').onclick = closeAliasModal;
+    $('aliasModal').addEventListener('click', e => { if (e.target === $('aliasModal')) closeAliasModal(); });
+    $('aliasForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!activeAliasProductId || dataLoadState === 'error') return;
+      const fd = new FormData(e.currentTarget);
+      const prevAliases = aliases;
+      try {
+        const res = Core.addProductAlias(products, aliases, activeAliasProductId, fd.get('alias'));
+        aliases = res.aliases;
+        if (!persist()) { aliases = prevAliases; return; }
+        $('aliasForm').reset();
+        renderAliasModalList();
+        renderCatalog();
+        toast(res.ambiguous ? 'Alias added, but flagged as ambiguous (shared with another product).' : 'Alias added');
+      } catch (err) {
+        aliases = prevAliases;
+        toast(err.message);
+      }
+    });
+    $('aliasList').addEventListener('click', e => {
+      const btn = e.target.closest('.remove-alias');
+      if (!btn || dataLoadState === 'error') return;
+      const prevAliases = aliases;
+      try {
+        aliases = Core.removeProductAlias(aliases, btn.dataset.aliasId);
+        if (!persist()) { aliases = prevAliases; return; }
+        renderAliasModalList();
+        renderCatalog();
+        toast('Alias removed');
+      } catch (err) {
+        aliases = prevAliases;
+        toast(err.message);
+      }
+    });
+    $('importHistoryTable').addEventListener('click',e=>{const b=e.target.closest('.download-history-errors');if(!b)return;const rec=importHistory.find(h=>h.id===b.dataset.importId);if(!rec||!rec.rejected_sample?.length)return;const rep=Core.buildRejectedRowsReport(rec.rejected_sample,rec.headers||[]);downloadCsv(`bizlens-rejected-${rec.id}.csv`,rep.headers,rep.rows);});$('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');applyFilters();
+  }
+  try { init(); }
+  catch (error) {
+    console.error('BizLens failed to initialize:', error);
+    const notice = document.createElement('div');
+    notice.setAttribute('role', 'alert');
+    notice.style.cssText = 'position:fixed;inset:12px 12px auto;padding:14px 16px;background:#fff0f0;color:#8b2525;border:1px solid #e7bcbc;border-radius:10px;z-index:99999;font:13px/1.5 system-ui,sans-serif';
+    notice.textContent = `BizLens could not start: ${error.message}. Reload the page. If the problem continues, send this message to support.`;
+    document.body.appendChild(notice);
+  }
 })();
 </script>
 </body>

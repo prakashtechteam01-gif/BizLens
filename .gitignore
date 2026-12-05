@@ -1,0 +1,7 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.env
+.bizlens_auth_state.json
+.bizlens_workspace_state.json

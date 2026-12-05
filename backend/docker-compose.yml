@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bizlens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bizlens}
+      POSTGRES_DB: ${POSTGRES_DB:-bizlens}
+    ports:
+      - "5432:5432"
+    volumes:
+      - bizlens_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bizlens}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://bizlens:bizlens@postgres:5432/bizlens
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+volumes:
+  bizlens_pgdata:
