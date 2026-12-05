@@ -35,5 +35,5 @@ jobs:
           node-version: "20"
       - working-directory: frontend
         run: |
-          npm ci
+          npm install
           npm run build
